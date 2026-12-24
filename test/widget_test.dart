@@ -1,0 +1,48 @@
+import 'package:bluequito_andina_app/core/utils/formatters.dart';
+import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
+import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
+import 'package:bluequito_andina_app/features/products/model/dummy_products.dart';
+import 'package:bluequito_andina_app/features/products/model/product.dart';
+import 'package:bluequito_andina_app/features/products/model/product_category.dart';
+import 'package:bluequito_andina_app/features/products/model/product_filter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Product _product(String id) => dummyProducts.firstWhere((p) => p.id == id);
+
+void main() {
+  late ProviderContainer container;
+
+  setUp(() => container = ProviderContainer());
+  tearDown(() => container.dispose());
+
+  test('sample cart adds up products and delivery', () {
+    final items = container.read(cartProvider);
+    expect(items.units, 4);
+    expect(Formatters.price(items.subtotal), r'$72.99');
+    expect(Formatters.price(items.total), r'$76.49');
+  });
+
+  test('adding a product already in the cart raises its quantity', () {
+    container.read(cartProvider.notifier).add(_product('moringa-complex'));
+    final items = container.read(cartProvider);
+    expect(items.length, 3);
+    expect(items.units, 5);
+  });
+
+  test('search ignores accents and works together with filters', () {
+    expect(const ProductFilter(query: 'cafe').apply(dummyProducts), [
+      _product('cafe-molido'),
+    ]);
+    expect(
+      const ProductFilter(
+        category: ProductCategory.bienestar,
+        query: 'stress',
+      ).apply(dummyProducts),
+      [_product('sin-stress')],
+    );
+    expect(const ProductFilter(offersOnly: true).apply(dummyProducts), [
+      _product('super-energia'),
+    ]);
+  });
+}

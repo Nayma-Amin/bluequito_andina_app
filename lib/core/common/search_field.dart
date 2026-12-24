@@ -1,0 +1,62 @@
+import 'package:flutter/material.dart';
+import 'package:bluequito_andina_app/core/common/app_icon.dart';
+import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/themes/app_style.dart';
+import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+
+class SearchField extends StatelessWidget {
+  const SearchField({
+    super.key,
+    required this.hint,
+    this.controller,
+    this.onChanged,
+    this.onTap,
+  });
+
+  final String hint;
+  final TextEditingController? controller;
+  final ValueChanged<String>? onChanged;
+
+  /// When set, the field only opens another screen.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(
+        color: AppTheme.inputFill,
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: Row(
+        children: [
+          const AppIcon(
+            AssetConst.search,
+            size: 20,
+            color: AppTheme.textSecondary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: controller,
+              onChanged: onChanged,
+              onTap: onTap,
+              readOnly: onTap != null,
+              textInputAction: TextInputAction.search,
+              style: AppTextStyles.bodyLarge,
+              decoration: InputDecoration(
+                isCollapsed: true,
+                border: InputBorder.none,
+                hintText: hint,
+                hintStyle: AppTextStyles.bodyLarge.copyWith(
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

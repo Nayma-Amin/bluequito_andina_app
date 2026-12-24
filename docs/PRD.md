@@ -1,0 +1,174 @@
+# Andina Mobile App: Product Requirements Document (PRD)
+
+| | |
+|---|---|
+| **Client** | Andina Natural (andinanatural.com) |
+| **Order** | #FO4235BBC1A06 |
+| **Price** | $420 USD, app and admin panel |
+| **Order started** | December 21, 2026 |
+| **Delivery date** | January 5, 2027 |
+| **Revisions** | Unlimited, as stated in the order |
+| **Support** | 60 days after delivery |
+| **Version** | 1.0, December 24, 2026 |
+
+Items marked **(to confirm)** are working choices until the client answers. They are collected in section 9.
+
+## 1. Overview
+
+Andina sells vitamins, herbal supplements, oils, wellness products and coffee. This project is a Spanish-language shopping app for customers in Ecuador, plus an admin panel where Andina runs the shop.
+
+### Goals
+
+- A customer in Ecuador can find a product, pay for it and follow the order without help.
+- Andina can manage products, orders and offers without a developer.
+- Coffee has its own section next to vitamins and supplements.
+
+## 2. User roles
+
+| Role | Uses | Can do |
+|---|---|---|
+| Customer | Mobile app | Register, browse, search, buy, pay, follow orders, contact Andina on WhatsApp |
+| Admin | Admin panel in a web browser | Manage products, categories, stock, orders, banners, offers and notifications |
+
+## 3. Mobile app
+
+### Screen 1. Welcome, login and registration
+
+- **Shows:** logo, "Ingresar" and "Crear cuenta" tabs, form.
+- **Fields:** login uses email and password. Registration adds full name and phone.
+- **Done when:** a new customer can register; an existing customer can log in; a forgotten password can be reset by email; wrong details show a clear message in Spanish.
+
+### Screen 2. Home
+
+- **Shows:** greeting, search, offer banner, featured products.
+- **Done when:** banners, offers and featured products come from the admin panel; tapping one opens the right page; search opens the product list.
+
+### Screen 3. Categories
+
+- **Shows:** Vitaminas, Hierbas, Aceites, Bienestar and Café, with the number of products in each.
+- **Done when:** each category opens its own product list.
+
+### Screen 4. Product list with search and filters
+
+- **Shows:** search box, filters, product cards with photo, name and price.
+- **Filters:** category, price, available now, on offer.
+- **Done when:** search and filters work together; the number of results is correct; an empty result shows a helpful message.
+
+### Screen 5. Product detail
+
+- **Shows:** photos, name, presentation, price, description, quantity, WhatsApp button.
+- **Done when:** the chosen quantity is added to the cart; an out-of-stock product cannot be added; an offer shows the old and new price.
+
+### Screen 6. Cart
+
+- **Shows:** products, quantities, subtotal, delivery cost, total.
+- **Done when:** quantities can be changed and products removed; totals update immediately; an empty cart leads back to the products.
+
+### Screen 7. Checkout
+
+- **Shows:** delivery address, payment by card, order summary.
+- **Done when:** an address in Ecuador is required; the full total is shown before payment; a successful payment creates one order; a failed payment creates no paid order and lets the customer try again.
+
+### Screen 8. Order confirmation and status
+
+- **Shows:** order number, current status, products, address, total paid, WhatsApp help.
+- **Statuses:** Recibido, En preparación, En camino, Entregado.
+- **Done when:** the status in the app matches the status set in the admin panel.
+
+### Screen 9. Order history
+
+- **Shows:** all of the customer's orders with date, status, products and total.
+- **Done when:** each order opens its status page; a customer sees only their own orders.
+
+### Screen 10. Profile and settings
+
+- **Shows:** personal details, addresses, notification settings, WhatsApp help, log out.
+- **Done when:** the customer can edit their details and addresses, turn notifications on or off, log out, and delete their account.
+
+## 4. Features across the app
+
+| Feature | Done when |
+|---|---|
+| Payments | A customer pays by card inside the app. The order is marked paid only after the payment provider confirms it. |
+| Push notifications | Customers are notified when an order status changes. Andina can send special offers. |
+| WhatsApp | A button opens a WhatsApp chat with Andina's business number. **(to confirm)** |
+| Offers | An offer price set in the admin panel appears on Home, in the product and in the cart. |
+| Language and currency | All app text is in Spanish and all prices are in US dollars. |
+
+**Note on messaging:** the order says "WhatsApp and in-app messaging". This PRD covers messaging through WhatsApp only. The client must agree to this before the scope is final.
+
+## 5. Admin panel
+
+Included in the $420. In Spanish, opened in a web browser, with one admin login.
+
+| Section | Done when the admin can |
+|---|---|
+| Login | Enter securely. Nobody else can. |
+| Dashboard | See this week's sales, orders to prepare, orders on the way, low stock and the active banner. |
+| Products | Add, edit and hide products, with photos, description, price, offer price and stock. |
+| Categories | Add, rename and order categories. |
+| Orders | See products, customer, address and payment status, and change the order status. |
+| Banners and offers | Choose what appears on the Home screen. |
+| Notifications | Write and send an offer to customers. |
+
+## 6. Design
+
+- Andina's teal `#18B4C7`, navy `#0C2D69`, pale aqua `#DDF4F7` and yellow `#FEEE00`. Red is kept for the logo.
+- Andean mountain layers run through the app: categories are layers and order status is a trail.
+- Yellow is used for main actions only.
+- Fonts: Bricolage Grotesque for headings, Work Sans for text.
+
+## 7. Quality requirements
+
+- **Platforms:** Android and iPhone. **(to confirm)**
+- **Security:** card details are handled by the payment provider and never stored by Andina. Data travels over encrypted connections.
+- **Reliability:** if the connection fails, the app shows a clear message and a way to try again.
+- **Usability:** readable text, large buttons and clear Spanish.
+
+## 8. Scope and costs
+
+### Included in the $420
+
+The 10 app screens, the features in section 4, the admin panel in section 5, the backend that connects them, testing, unlimited revisions and 60 days of support.
+
+### Not part of this order
+
+- A new e-commerce website for Ecuador
+- A chat system built into the app
+- Detailed or exportable sales reports, accounting or tax invoices
+- Several staff accounts with different permissions
+- Languages other than Spanish
+- Integration with courier companies
+
+### Paid by Andina to other companies
+
+Payment provider fees, server hosting, and Google Play and Apple Developer accounts.
+
+## 9. To confirm with the client
+
+| # | Topic | Working choice |
+|---|---|---|
+| 1 | Payment provider | Stripe with a US business account. Stripe does not list Ecuador as a supported business country and restricts some supplement products, so approval must be confirmed first. Alternatives in Ecuador: Payphone, Kushki, Datafast. |
+| 2 | Platforms | Android and iPhone |
+| 3 | App name | Andina |
+| 4 | Products | Selected products from andinanatural.com plus coffee, with Spanish texts approved by Andina |
+| 5 | Product registration | Andina confirms that the products can be sold in Ecuador |
+| 6 | Prices | Current website prices; Andina provides the coffee prices |
+| 7 | Delivery | Ecuador only, one fixed cost set by Andina |
+| 8 | IVA | Included in the prices shown |
+| 9 | Messaging | WhatsApp, opened from the app |
+| 10 | WhatsApp number | Provided by Andina |
+| 11 | Order cancellation | Customers ask through WhatsApp. There is no cancel button in the app. |
+
+## 10. Timeline
+
+| Dates | Work | Result |
+|---|---|---|
+| Dec 21 to 24 | Requirements, design and plan | Design and plan shared |
+| Dec 24 to 28 | App screens | App preview shared |
+| Dec 28 to 31 | Backend and admin panel | Admin panel preview shared |
+| Jan 1 to 2 | Payments, notifications and WhatsApp | Complete flow working |
+| Jan 3 to 4 | Testing and client changes | Final version ready |
+| Jan 5 | Delivery | App, admin panel and source code |
+
+The client's answers and product details are needed by December 28. Store publishing starts after the client approves the finished app.

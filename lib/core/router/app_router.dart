@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:bluequito_andina_app/core/router/routes.dart';
+import 'package:bluequito_andina_app/features/auth/screens/welcome_screen.dart';
+import 'package:bluequito_andina_app/features/cart/presentation/screens/cart_screen.dart';
+import 'package:bluequito_andina_app/features/checkout/presentation/screens/checkout_screen.dart';
+import 'package:bluequito_andina_app/features/home/presentation/screens/home_screen.dart';
+import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
+import 'package:bluequito_andina_app/features/orders/presentation/screens/order_history_screen.dart';
+import 'package:bluequito_andina_app/features/orders/presentation/screens/order_status_screen.dart';
+import 'package:bluequito_andina_app/features/products/model/product_category.dart';
+import 'package:bluequito_andina_app/features/products/presentation/screens/categories_screen.dart';
+import 'package:bluequito_andina_app/features/products/presentation/screens/product_detail_screen.dart';
+import 'package:bluequito_andina_app/features/products/presentation/screens/product_list_screen.dart';
+import 'package:bluequito_andina_app/features/profile/presentation/screens/profile_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  return GoRouter(
+    initialLocation: Routes.welcome,
+    routes: [
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: '${Routes.product}/:id',
+        builder: (_, state) =>
+            ProductDetailScreen(productId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
+      GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
+      ShellRoute(
+        navigatorKey: GlobalKey<NavigatorState>(),
+        builder: (context, state, child) {
+          return BottomNavBar(
+            currentLocation: state.matchedLocation,
+            child: child,
+          );
+        },
+        routes: [
+          GoRoute(
+            path: Routes.home,
+            pageBuilder: (_, _) => const NoTransitionPage(child: HomeScreen()),
+          ),
+          GoRoute(
+            path: Routes.categories,
+            pageBuilder: (_, _) =>
+                const NoTransitionPage(child: CategoriesScreen()),
+            routes: [
+              GoRoute(
+                path: 'list',
+                builder: (_, state) => ProductListScreen(
+                  key: ValueKey(state.uri.toString()),
+                  initialCategory: ProductCategory.fromId(
+                    state.uri.queryParameters['category'],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.orders,
+            pageBuilder: (_, _) =>
+                const NoTransitionPage(child: OrderHistoryScreen()),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    OrderStatusScreen(orderId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: Routes.profile,
+            pageBuilder: (_, _) =>
+                const NoTransitionPage(child: ProfileScreen()),
+          ),
+        ],
+      ),
+    ],
+  );
+});

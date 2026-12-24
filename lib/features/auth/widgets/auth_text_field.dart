@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
+import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/themes/app_style.dart';
+import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+
+/// Labelled input used on login, registration and the profile sheets.
+class AuthTextField extends StatefulWidget {
+  const AuthTextField({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.isPassword = false,
+    this.keyboardType,
+    this.textInputAction = TextInputAction.next,
+    this.autofillHints,
+    this.textCapitalization = TextCapitalization.none,
+    this.onSubmitted,
+  });
+
+  final String label;
+  final TextEditingController controller;
+  final String? hint;
+  final bool isPassword;
+  final TextInputType? keyboardType;
+  final TextInputAction textInputAction;
+  final Iterable<String>? autofillHints;
+  final TextCapitalization textCapitalization;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  State<AuthTextField> createState() => _AuthTextFieldState();
+}
+
+class _AuthTextFieldState extends State<AuthTextField> {
+  late bool _hidden = widget.isPassword;
+
+  OutlineInputBorder _border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(16),
+    borderSide: BorderSide(color: color, width: 1.6),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.label, style: AppTextStyles.labelSmall),
+          const SizedBox(height: 6),
+          TextField(
+            controller: widget.controller,
+            obscureText: _hidden,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            autofillHints: widget.autofillHints,
+            textCapitalization: widget.textCapitalization,
+            onSubmitted: widget.onSubmitted,
+            style: AppTextStyles.bodyLarge,
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: AppTheme.inputFill,
+              hintText: widget.hint,
+              hintStyle: AppTextStyles.bodyLarge.copyWith(
+                color: AppTheme.textSecondary,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 15,
+              ),
+              enabledBorder: _border(Colors.transparent),
+              focusedBorder: _border(AppTheme.navy),
+              suffixIcon: widget.isPassword
+                  ? RoundIconButton(
+                      icon: AssetConst.eye,
+                      label: _hidden
+                          ? 'Mostrar contraseña'
+                          : 'Ocultar contraseña',
+                      background: Colors.transparent,
+                      color: _hidden ? AppTheme.textSecondary : AppTheme.navy,
+                      iconSize: 20,
+                      onTap: () => setState(() => _hidden = !_hidden),
+                    )
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

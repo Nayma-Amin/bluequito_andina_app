@@ -9,7 +9,7 @@
 | **Delivery date** | January 5, 2027 |
 | **Revisions** | Unlimited, as stated in the order |
 | **Support** | 60 days after delivery |
-| **Version** | 1.0, December 24, 2026 |
+| **Version** | 1.2, December 26, 2026 |
 
 Items marked **(to confirm)** are working choices until the client answers. They are collected in section 9.
 
@@ -82,15 +82,32 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 
 ### Screen 10. Profile and settings
 
-- **Shows:** personal details, addresses, notification settings, WhatsApp help, log out.
+- **Shows:** personal details, addresses, notification settings, WhatsApp help, terms and conditions, privacy policy, log out, delete account.
 - **Done when:** the customer can edit their details and addresses, turn notifications on or off, log out, and delete their account.
+- **Delete account:** the app asks the customer to confirm. The backend then deletes the account, which is shared with the website. What must be kept for past orders is **(to confirm)**.
+
+### Screen 11. Notifications
+
+Added on December 26, 2026 as a gesture of goodwill, at no extra cost. It is not one of the 10 screens in the client's order.
+
+- **Opens from:** the bell on Home.
+- **Shows:** order updates and offers, newest first, with title, short text and date. The frontend uses sample messages for now.
+- **Done when:** the backend saves each customer's notifications; a customer sees only their own; an order update opens that order; an offer opens its product; an empty list shows "No tienes avisos nuevos".
+
+### Terms and conditions, and privacy policy
+
+Added on December 26, 2026 as a gesture of goodwill, at no extra cost.
+
+- **Opens from:** the profile.
+- **Shows:** one page for each text, in Spanish. The frontend uses sample text for now.
+- **Done when:** both pages show the final texts from Andina.
 
 ## 4. Features across the app
 
 | Feature | Done when |
 |---|---|
 | Payments | A customer pays by card inside the app. The order is marked paid only after the payment provider confirms it. |
-| Push notifications | Customers are notified when an order status changes. Andina can send special offers. |
+| Push notifications | Customers are notified when an order status changes. Andina can send special offers. Both also appear on the Notifications screen. |
 | WhatsApp | A button opens a WhatsApp chat with Andina's business number. **(to confirm)** |
 | Offers | An offer price set in the admin panel appears on Home, in the product and in the cart. |
 | Language and currency | All app text is in Spanish and all prices are in US dollars. |
@@ -129,7 +146,11 @@ Included in the $420. In Spanish, opened in a web browser, with one admin login.
 
 ### Included in the $420
 
-The 10 app screens, the features in section 4, the admin panel in section 5, the backend that connects them, testing, unlimited revisions and 60 days of support.
+The 10 app screens in the order, the features in section 4, the admin panel in section 5, the backend that connects them, testing, unlimited revisions and 60 days of support.
+
+### Added as a gesture of goodwill, at no extra cost
+
+The Notifications screen, delete account, terms and conditions, and privacy policy.
 
 ### Not part of this order
 
@@ -159,6 +180,8 @@ Payment provider fees, server hosting, and Google Play and Apple Developer accou
 | 9 | Messaging | WhatsApp, opened from the app |
 | 10 | WhatsApp number | Provided by Andina |
 | 11 | Order cancellation | Customers ask through WhatsApp. There is no cancel button in the app. |
+| 12 | Terms and privacy texts | Provided by Andina, in Spanish. Sample text until then. |
+| 13 | Deleted accounts | Order data that must be kept, and for how long |
 
 ## 10. Timeline
 

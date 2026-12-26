@@ -26,8 +26,9 @@ class SearchField extends StatelessWidget {
       height: 52,
       padding: const EdgeInsets.symmetric(horizontal: 18),
       decoration: BoxDecoration(
-        color: AppTheme.inputFill,
+        color: AppTheme.background,
         borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: AppTheme.outline, width: 1.4),
       ),
       child: Row(
         children: [

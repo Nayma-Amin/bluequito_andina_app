@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
+import 'package:bluequito_andina_app/core/common/andes_photo.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
@@ -9,6 +9,7 @@ import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
+import 'package:bluequito_andina_app/features/profile/presentation/widgets/delete_account_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/profile_tile.dart';
 
@@ -18,12 +19,18 @@ class ProfileScreen extends ConsumerWidget {
 
   static const _avatarSize = 92.0;
 
+  // TODO(auth): delete the account in the backend before leaving.
+  Future<void> _deleteAccount(BuildContext context) async {
+    final confirmed = await confirmDeleteAccount(context);
+    if (confirmed && context.mounted) context.go(Routes.welcome);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
     final auth = ref.read(authProvider.notifier);
     final topInset = MediaQuery.paddingOf(context).top;
-    final headerHeight = topInset + 126;
+    final headerHeight = topInset + 168;
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -33,24 +40,11 @@ class ProfileScreen extends ConsumerWidget {
             Positioned(
               left: 0,
               right: 0,
-              top: 0,
-              height: headerHeight + 40,
-              child: MountainBackground(
-                sky: AppTheme.teal,
-                sun: Sun(x: .8, y: topInset + 48, radius: 34),
-                layers: [
-                  RidgeLayer(
-                    top: topInset + 32,
-                    amplitude: 120,
-                    color: const Color(0xFF46C8D8),
-                  ),
-                  RidgeLayer(
-                    top: topInset + 92,
-                    amplitude: 110,
-                    color: AppTheme.deepTeal,
-                    shape: RidgeShape.foothills,
-                  ),
-                ],
+              top: topInset,
+              height: headerHeight - topInset + 40,
+              child: const AndesPhoto(
+                alignment: Alignment.topCenter,
+                fadeTop: .4,
               ),
             ),
             Positioned(
@@ -109,13 +103,31 @@ class ProfileScreen extends ConsumerWidget {
                   const ProfileTile(
                     icon: AssetConst.chat,
                     title: 'Ayuda por WhatsApp',
-                    subtitle: 'Habla con Andina',
+                    subtitle: 'Habla con andina',
                     onTap: ToastManager.whatsAppPending,
+                  ),
+                  ProfileTile(
+                    icon: AssetConst.document,
+                    title: 'Términos y condiciones',
+                    subtitle: 'Uso, pedidos y pagos',
+                    onTap: () => context.push(Routes.terms),
+                  ),
+                  ProfileTile(
+                    icon: AssetConst.shield,
+                    title: 'Política de privacidad',
+                    subtitle: 'Cómo usamos tus datos',
+                    onTap: () => context.push(Routes.privacy),
                   ),
                   ProfileTile(
                     icon: AssetConst.logout,
                     title: 'Cerrar sesión',
                     onTap: () => context.go(Routes.welcome),
+                  ),
+                  ProfileTile(
+                    icon: AssetConst.trash,
+                    title: 'Eliminar mi cuenta',
+                    isDanger: true,
+                    onTap: () => _deleteAccount(context),
                   ),
                 ],
               ),

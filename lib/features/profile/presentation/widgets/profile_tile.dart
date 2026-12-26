@@ -13,6 +13,7 @@ class ProfileTile extends StatelessWidget {
     this.onTap,
     this.value,
     this.onChanged,
+    this.isDanger = false,
   });
 
   final String icon;
@@ -23,6 +24,9 @@ class ProfileTile extends StatelessWidget {
   /// When set, the tile shows a switch instead of an arrow.
   final bool? value;
   final ValueChanged<bool>? onChanged;
+
+  /// Shown in red, for deleting the account.
+  final bool isDanger;
 
   @override
   Widget build(BuildContext context) {
@@ -38,18 +42,26 @@ class ProfileTile extends StatelessWidget {
               width: 46,
               height: 46,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppTheme.aqua,
+              decoration: BoxDecoration(
+                color: isDanger ? AppTheme.dangerSoft : AppTheme.aqua,
                 shape: BoxShape.circle,
               ),
-              child: AppIcon(icon),
+              child: AppIcon(
+                icon,
+                color: isDanger ? AppTheme.danger : AppTheme.navy,
+              ),
             ),
             const SizedBox(width: 15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTextStyles.label),
+                  Text(
+                    title,
+                    style: AppTextStyles.label.copyWith(
+                      color: isDanger ? AppTheme.danger : null,
+                    ),
+                  ),
                   if (subtitle != null)
                     Text(
                       subtitle!,

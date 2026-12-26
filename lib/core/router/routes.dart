@@ -14,6 +14,9 @@ class Routes {
   static const String product = '/product';
   static const String cart = '/cart';
   static const String checkout = '/checkout';
+  static const String notifications = '/notifications';
+  static const String terms = '/terms';
+  static const String privacy = '/privacy';
 
   static String productDetail(String id) => '$product/$id';
   static String orderStatus(String id) => '$orders/$id';

@@ -7,12 +7,15 @@ import 'package:bluequito_andina_app/features/cart/presentation/screens/cart_scr
 import 'package:bluequito_andina_app/features/checkout/presentation/screens/checkout_screen.dart';
 import 'package:bluequito_andina_app/features/home/presentation/screens/home_screen.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
+import 'package:bluequito_andina_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/screens/order_history_screen.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/screens/order_status_screen.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/categories_screen.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/product_detail_screen.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/product_list_screen.dart';
+import 'package:bluequito_andina_app/features/profile/model/legal_document.dart';
+import 'package:bluequito_andina_app/features/profile/presentation/screens/legal_screen.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/screens/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -27,6 +30,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
       GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
+      GoRoute(
+        path: Routes.notifications,
+        builder: (_, _) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: Routes.terms,
+        builder: (_, _) => const LegalScreen(document: LegalDocument.terms),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        builder: (_, _) => const LegalScreen(document: LegalDocument.privacy),
+      ),
       ShellRoute(
         navigatorKey: GlobalKey<NavigatorState>(),
         builder: (context, state, child) {

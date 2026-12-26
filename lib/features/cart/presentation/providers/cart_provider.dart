@@ -10,9 +10,9 @@ List<CartItem> _sampleCart() {
     quantity: quantity,
   );
   return [
-    item('moringa-complex', 1),
-    item('super-energia', 1),
-    item('cafe-molido', 2),
+    item('sin-estres', 1),
+    item('cabello', 1),
+    item('cafe-molido', 1),
   ];
 }
 

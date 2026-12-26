@@ -15,22 +15,25 @@ class AppTheme {
   static const Color textSecondary = Color(0xFF4B628F);
   static const Color link = Color(0xFF0D6386);
 
+  /// Only for actions that delete something.
+  static const Color danger = Color(0xFFB3261E);
+  static const Color dangerSoft = Color(0xFFFBE9E7);
+
   // ── Surfaces ────────────────────────────────────────────────────────
   static const Color background = Colors.white;
-  static const Color backgroundSoft = Color(0xFFF1F8FA);
+
+  /// Thin border around white cards on the white background.
+  static const Color outline = Color(0xFFD8E4EC);
   static const Color inputFill = Color(0xFFEFF6F9);
   static const Color switchOff = Color(0xFFB9C6DA);
 
-  // ── Product card tints ──────────────────────────────────────────────
+  // ── Thumbnail tints ──────────────────────────────────────────────
   static const Color tintCoffee = Color(0xFFFFF8A8);
   static const Color tintLilac = Color(0xFFE7E2F5);
   static const Color tintGreen = Color(0xFFE3F3DD);
 
-  // ── Mountain layers, from far to near ───────────────────────────────
+  // ── Drawn mountains, in the cart and on the payment card ────────────
   static const Color ridgeMist = Color(0xFFBFEAF0);
-  static const Color ridgeFar = Color(0xFF8FDDE6);
-  static const Color ridgeMid = Color(0xFF74D3DF);
-  static const Color ridgeNear = Color(0xFF45C7D7);
   static const Color ridgeNavy = Color(0xFF164391);
 
   static const Color shadow = Color(0x2E0C2D69);

@@ -1,6 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
+import 'package:bluequito_andina_app/core/common/andes_photo.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
@@ -46,38 +48,20 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.navy,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: MountainBackground(
-              sky: AppTheme.aqua,
-              sun: Sun(x: .74, y: 176, radius: 50),
-              layers: [
-                RidgeLayer(
-                  top: 170,
-                  amplitude: 150,
-                  color: Color(0xFF6FD3DF),
-                  facetColor: Color(0xFF8BDDE7),
-                ),
-                RidgeLayer(
-                  top: 235,
-                  amplitude: 150,
-                  color: AppTheme.teal,
-                  shape: RidgeShape.hills,
-                  facetColor: Color(0xFF2CC0D2),
-                ),
-                RidgeLayer(
-                  top: 300,
-                  amplitude: 140,
-                  color: AppTheme.deepTeal,
-                  shape: RidgeShape.foothills,
-                ),
-                RidgeLayer(top: 370, amplitude: 110, color: AppTheme.navy),
-              ],
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: MediaQuery.sizeOf(context).height * .62,
+            child: const AndesPhoto(
+              alignment: Alignment(-.12, 0),
+              fadeTop: .42,
             ),
           ),
           SafeArea(
+            bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
@@ -93,7 +77,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           child: Image.asset(
                             AssetConst.appLogo,
                             height: 86,
-                            semanticLabel: 'Andina',
+                            semanticLabel: 'andina',
                           ),
                         ),
                       ),
@@ -111,11 +95,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   Widget _buildForm() {
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(36),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        26,
+        24,
+        math.max(24, MediaQuery.paddingOf(context).bottom + 10),
+      ),
+      decoration: const BoxDecoration(
+        color: AppTheme.background,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
       ),
       child: AutofillGroup(
         child: Column(

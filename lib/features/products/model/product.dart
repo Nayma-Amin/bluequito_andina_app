@@ -31,7 +31,7 @@ class Product {
   final String description;
   final int stock;
 
-  /// Background of the product card.
+  /// Background of the small picture in the cart.
   final Color tint;
   final bool isFeatured;
 

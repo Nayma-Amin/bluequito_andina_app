@@ -14,28 +14,42 @@ const _sampleAddress = 'Av. Ejemplo 123, Quito, Pichincha';
 List<Order> _sampleOrders() => [
   Order(
     id: '1042',
-    date: DateTime(2026, 12, 22),
+    statusDates: [
+      DateTime(2026, 12, 22),
+      DateTime(2026, 12, 23),
+      DateTime(2026, 12, 24),
+    ],
     status: OrderStatus.onTheWay,
     address: _sampleAddress,
     items: [
-      _item('moringa-complex', 1),
-      _item('super-energia', 1),
-      _item('cafe-molido', 2),
+      _item('sin-estres', 1),
+      _item('cabello', 1),
+      _item('cafe-molido', 1),
     ],
   ),
   Order(
     id: '1027',
-    date: DateTime(2026, 12, 3),
+    statusDates: [
+      DateTime(2026, 12, 3),
+      DateTime(2026, 12, 4),
+      DateTime(2026, 12, 5),
+      DateTime(2026, 12, 6),
+    ],
     status: OrderStatus.delivered,
     address: _sampleAddress,
-    items: [_item('cafe-molido', 1), _item('enzimas-digestivas', 1)],
+    items: [_item('huesos', 1), _item('prostata', 1)],
   ),
   Order(
     id: '1015',
-    date: DateTime(2026, 11, 18),
+    statusDates: [
+      DateTime(2026, 11, 18),
+      DateTime(2026, 11, 19),
+      DateTime(2026, 11, 20),
+      DateTime(2026, 11, 21),
+    ],
     status: OrderStatus.delivered,
     address: _sampleAddress,
-    items: [_item('sin-stress', 1)],
+    items: [_item('diabetes', 1)],
   ),
 ];
 

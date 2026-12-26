@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
+import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
@@ -14,21 +15,14 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x120C2D69),
-            offset: Offset(0, 6),
-            blurRadius: 20,
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
+        color: AppTheme.background,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+          side: const BorderSide(color: AppTheme.outline, width: 1.4),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -103,7 +97,7 @@ class OrderThumbs extends StatelessWidget {
               padding: const EdgeInsets.only(right: 7),
               child: ProductThumb(
                 path: item.product.image,
-                tint: item.product.tint,
+                tint: AppTheme.background,
               ),
             ),
           if (extra > 0) Text('+$extra', style: AppTextStyles.label),

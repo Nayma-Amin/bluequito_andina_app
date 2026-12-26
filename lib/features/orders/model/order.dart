@@ -18,15 +18,24 @@ enum OrderStatus {
 class Order {
   const Order({
     required this.id,
-    required this.date,
+    required this.statusDates,
     required this.status,
     required this.items,
     required this.address,
   });
 
   final String id;
-  final DateTime date;
+
+  /// When each status was reached, in the order of [OrderStatus].
+  final List<DateTime> statusDates;
   final OrderStatus status;
   final List<CartItem> items;
   final String address;
+
+  /// When the customer bought.
+  DateTime get date => statusDates.first;
+
+  /// Null when the order hasn't reached [step] yet.
+  DateTime? dateOf(OrderStatus step) =>
+      step.index < statusDates.length ? statusDates[step.index] : null;
 }

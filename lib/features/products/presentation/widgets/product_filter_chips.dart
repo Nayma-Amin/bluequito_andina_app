@@ -75,8 +75,13 @@ class _FilterChip extends StatelessWidget {
         button: true,
         selected: selected,
         child: Material(
-          color: selected ? AppTheme.navy : AppTheme.aqua,
-          shape: const StadiumBorder(),
+          color: selected ? AppTheme.navy : AppTheme.background,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: selected ? AppTheme.navy : AppTheme.outline,
+              width: 1.4,
+            ),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,

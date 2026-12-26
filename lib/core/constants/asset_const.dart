@@ -4,11 +4,13 @@ class AssetConst {
 
   // images
   static const appLogo = "$_image/app_logo.png";
-  static const moringa = "$_image/moringa_complex.png";
-  static const graviola = "$_image/graviola.png";
-  static const digestiveEnzymes = "$_image/enzimas_digestivas.png";
+  static const andes = "$_image/andes.jpg";
+  static const bloodSugar = "$_image/blood_sugar.png";
   static const sinStress = "$_image/sin_stress.png";
-  static const superEnergia = "$_image/super_energia.png";
+  static const heartSupport = "$_image/heart_support.png";
+  static const onionShampoo = "$_image/onion_shampoo.png";
+  static const jointSupport = "$_image/joint_support.png";
+  static const prostaSana = "$_image/prosta_sana.png";
   static const coffee = "$_image/cafe_molido.png";
   static const rosemaryOil = "$_image/aceite_romero.png";
 
@@ -36,4 +38,7 @@ class AssetConst {
   static const logout = "$_icon/logout.svg";
   static const user = "$_icon/user.svg";
   static const box = "$_icon/orders.svg";
+  static const document = "$_icon/document.svg";
+  static const shield = "$_icon/shield.svg";
+  static const truck = "$_icon/truck.svg";
 }

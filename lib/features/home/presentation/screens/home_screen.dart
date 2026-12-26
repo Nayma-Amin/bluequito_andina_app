@@ -6,7 +6,6 @@ import 'package:bluequito_andina_app/core/common/search_field.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/home/presentation/widgets/offer_banner.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
@@ -55,7 +54,7 @@ class HomeScreen extends ConsumerWidget {
                   RoundIconButton(
                     icon: AssetConst.bell,
                     label: 'Notificaciones',
-                    onTap: () => ToastManager.show('No tienes avisos nuevos'),
+                    onTap: () => context.push(Routes.notifications),
                   ),
                 ],
               ),
@@ -70,7 +69,7 @@ class HomeScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             OfferBanner(
-              onTap: () => context.push(Routes.productDetail('super-energia')),
+              onTap: () => context.push(Routes.productDetail('corazon-saludable')),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 14, 10, 4),

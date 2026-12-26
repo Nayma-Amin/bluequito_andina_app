@@ -25,5 +25,5 @@ class ToastManager {
 
   // TODO(whatsapp): open the chat once Andina confirms the business number.
   static void whatsAppPending() =>
-      show('WhatsApp se conectará con el número de Andina');
+      show('WhatsApp se conectará con el número de andina');
 }

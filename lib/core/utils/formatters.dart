@@ -8,6 +8,8 @@ class Formatters {
 
   static String date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
+  static String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1]}';
+
   static String items(int count) =>
       count == 1 ? '1 artículo' : '$count artículos';
 

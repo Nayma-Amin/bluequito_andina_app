@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bluequito_andina_app/core/common/app_icon.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -51,68 +50,34 @@ class OrderStatusScreen extends ConsumerWidget {
         physics: const ClampingScrollPhysics(),
         child: Column(
           children: [
-            MountainBackground(
-              sky: AppTheme.aqua,
-              sun: Sun(
-                x: .86,
-                y: MediaQuery.paddingOf(context).top + 42,
-                radius: 30,
-              ),
-              layers: const [
-                RidgeLayer(
-                  top: 170,
-                  amplitude: 190,
-                  color: AppTheme.ridgeFar,
-                  facetColor: Color(0xFFA3E4EC),
-                ),
-                RidgeLayer(
-                  top: 290,
-                  amplitude: 170,
-                  color: AppTheme.ridgeNear,
-                  shape: RidgeShape.hills,
-                ),
-                RidgeLayer(
-                  top: 410,
-                  amplitude: 120,
-                  color: AppTheme.teal,
-                  shape: RidgeShape.foothills,
-                ),
-              ],
-              child: SafeArea(
-                bottom: false,
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 90, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          RoundIconButton(
-                            icon: AssetConst.back,
-                            label: 'Volver',
-                            background: Colors.white,
-                            onTap: () => goBack(context),
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            'Pedido #${order.id} confirmado',
-                            style: AppTextStyles.labelSmall,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            order.status.message,
-                            style: AppTextStyles.display,
-                          ),
-                        ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RoundIconButton(
+                        icon: AssetConst.back,
+                        label: 'Volver',
+                        onTap: () => goBack(context),
                       ),
                     ),
-                    OrderTrail(status: order.status),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Pedido #${order.id} confirmado',
+                      style: AppTextStyles.labelSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(order.status.message, style: AppTextStyles.display),
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: 14),
+            OrderTrail(order: order),
             _OrderSummary(order: order),
           ],
         ),

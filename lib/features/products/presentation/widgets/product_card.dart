@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
 import 'package:bluequito_andina_app/core/common/price_text.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
@@ -25,76 +24,54 @@ class ProductCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(26),
-      child: Material(
-        color: product.tint,
-        child: InkWell(
-          onTap: () => context.push(Routes.productDetail(product.id)),
-          child: MountainBackground(
-            layers: const [
-              RidgeLayer(
-                top: 90,
-                amplitude: 70,
-                color: Color(0x55FFFFFF),
-                shape: RidgeShape.hills,
+    return Material(
+      color: AppTheme.background,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+        side: const BorderSide(color: AppTheme.outline, width: 1.4),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => context.push(Routes.productDetail(product.id)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 18, 10, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(child: ProductImage(product.image, height: 150)),
+              const SizedBox(height: 14),
+              Text(
+                product.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelSmall,
               ),
-            ],
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              Row(
                 children: [
-                  ProductImage(product.image, height: 150),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 6, 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(19),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.labelSmall,
-                        ),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: product.isAvailable
-                                  ? PriceText(
-                                      price: product.price,
-                                      oldPrice: product.oldPrice,
-                                      style: AppTextStyles.label,
-                                    )
-                                  : Text(
-                                      'Agotado',
-                                      style: AppTextStyles.bodySmall,
-                                    ),
-                            ),
-                            if (product.isAvailable)
-                              RoundIconButton(
-                                icon: AssetConst.plus,
-                                label: 'Agregar ${product.name} al carrito',
-                                size: 36,
-                                iconSize: 17,
-                                background: AppTheme.yellow,
-                                onTap: () => _addToCart(ref),
-                              )
-                            else
-                              const SizedBox(height: 36),
-                          ],
-                        ),
-                      ],
-                    ),
+                  Expanded(
+                    child: product.isAvailable
+                        ? PriceText(
+                            price: product.price,
+                            oldPrice: product.oldPrice,
+                            style: AppTextStyles.label,
+                          )
+                        : Text('Agotado', style: AppTextStyles.bodySmall),
                   ),
+                  if (product.isAvailable)
+                    RoundIconButton(
+                      icon: AssetConst.plus,
+                      label: 'Agregar ${product.name} al carrito',
+                      size: 36,
+                      iconSize: 17,
+                      background: AppTheme.yellow,
+                      onTap: () => _addToCart(ref),
+                    )
+                  else
+                    const SizedBox(height: 36),
                 ],
               ),
-            ),
+            ],
           ),
         ),
       ),

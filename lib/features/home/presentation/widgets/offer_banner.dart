@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
+import 'package:bluequito_andina_app/core/common/andes_photo.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
-import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
 /// Offer of the week. The product stands out of the top of the card.
 // TODO(api): text, picture and link come from the admin panel.
@@ -25,38 +24,27 @@ class OfferBanner extends StatelessWidget {
               top: 22,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(32),
-                child: const MountainBackground(
-                  sky: AppTheme.teal,
-                  layers: [
-                    RidgeLayer(
-                      top: 60,
-                      amplitude: 110,
-                      color: Color(0xFF31C1D2),
-                    ),
-                    RidgeLayer(
-                      top: 110,
-                      amplitude: 90,
-                      color: AppTheme.deepTeal,
-                      shape: RidgeShape.hills,
-                    ),
-                    RidgeLayer(
-                      top: 150,
-                      amplitude: 70,
-                      color: AppTheme.navy,
-                      shape: RidgeShape.foothills,
+                child: const Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AndesPhoto(alignment: Alignment(0, .1), fadeTop: 0),
+                    // Keeps the text readable over the photo.
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [Color(0xF2FFFFFF), Color(0x00FFFFFF)],
+                          stops: [.3, .72],
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
             const Positioned(
-              right: 14,
-              top: 0,
-              child: ProductImage(
-                AssetConst.superEnergia,
-                height: 222,
-                angle: 5,
-              ),
+              right: 22,
+              top: 6,
+              child: ProductImage(AssetConst.heartSupport, height: 214),
             ),
             Positioned(
               left: 22,
@@ -73,7 +61,7 @@ class OfferBanner extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.topLeft,
                       child: Text(
-                        '20% menos\nen energía',
+                        '20% menos\nen Corazón\nSaludable',
                         style: AppTextStyles.headline,
                       ),
                     ),

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
-import 'package:bluequito_andina_app/core/common/mountain_background.dart';
+import 'package:bluequito_andina_app/core/common/andes_photo.dart';
 import 'package:bluequito_andina_app/core/common/price_text.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
@@ -83,30 +83,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     height: heroHeight,
                     child: Stack(
                       children: [
-                        Positioned.fill(
-                          child: MountainBackground(
-                            sky: AppTheme.teal,
-                            sun: Sun(x: .5, y: heroHeight * .46, radius: 118),
-                            layers: [
-                              RidgeLayer(
-                                top: heroHeight * .26,
-                                amplitude: 170,
-                                color: const Color(0xFF3DC6D6),
-                                facetColor: const Color(0xFF55CFDD),
-                              ),
-                              RidgeLayer(
-                                top: heroHeight * .45,
-                                amplitude: 140,
-                                color: AppTheme.deepTeal,
-                                shape: RidgeShape.hills,
-                              ),
-                              RidgeLayer(
-                                top: heroHeight * .64,
-                                amplitude: 110,
-                                color: AppTheme.navy,
-                                shape: RidgeShape.foothills,
-                              ),
-                            ],
+                        // The product stands on the stone ledge of the photo.
+                        const Positioned.fill(
+                          child: AndesPhoto(
+                            alignment: Alignment.bottomRight,
+                            fadeTop: .3,
                           ),
                         ),
                         Positioned(
@@ -116,7 +97,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           child: Center(
                             child: ProductImage(
                               product.image,
-                              height: heroHeight - topInset - 90,
+                              height: heroHeight * .6,
                             ),
                           ),
                         ),

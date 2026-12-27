@@ -3,8 +3,7 @@ import 'package:bluequito_andina_app/core/common/mountain_background.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
-/// Picture of the selected card.
-// TODO(payment): the payment provider's own form will collect card details.
+/// Picture of a card with the customer's name.
 class PaymentCard extends StatelessWidget {
   const PaymentCard({super.key, required this.holder});
 
@@ -46,7 +45,7 @@ class PaymentCard extends StatelessWidget {
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    '•••• •••• •••• 4242',
+                    '•••• •••• •••• ••••',
                     style: white.copyWith(fontSize: 20, letterSpacing: 1.6),
                   ),
                 ),

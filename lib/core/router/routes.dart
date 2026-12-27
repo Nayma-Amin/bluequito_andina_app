@@ -1,5 +1,6 @@
 class Routes {
   static const String welcome = '/welcome';
+  static const String recover = '/recover';
 
   // Tabs
   static const String home = '/home';
@@ -17,6 +18,10 @@ class Routes {
   static const String notifications = '/notifications';
   static const String terms = '/terms';
   static const String privacy = '/privacy';
+
+  /// Login that continues to [next] afterwards.
+  static String loginThen(String next, {bool register = false}) =>
+      '$welcome?next=$next${register ? '&register=1' : ''}';
 
   static String productDetail(String id) => '$product/$id';
   static String orderStatus(String id) => '$orders/$id';

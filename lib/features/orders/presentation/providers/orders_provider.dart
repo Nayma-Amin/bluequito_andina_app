@@ -40,6 +40,14 @@ List<Order> _sampleOrders() => [
     items: [_item('ligamentos-fuertes', 1), _item('prosta-sana', 1)],
   ),
   Order(
+    id: '1020',
+    statusDates: [DateTime(2026, 11, 26)],
+    status: OrderStatus.received,
+    cancelledOn: DateTime(2026, 11, 27),
+    address: _sampleAddress,
+    items: [_item('triple-magnesio', 1)],
+  ),
+  Order(
     id: '1015',
     statusDates: [
       DateTime(2026, 11, 18),

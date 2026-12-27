@@ -16,6 +16,7 @@ class AssetConst {
   static const prostaSana = "$_image/prosta_sana.png";
   static const superEnergy = "$_image/super_energy.png";
   static const magnesium = "$_image/triple_magnesio.png";
+  static const magnesiumSide = "$_image/triple_magnesio_2.png";
   static const coralCalcium = "$_image/coral_calcium.png";
   static const teaTreeOil = "$_image/aceite_arbol_te.png";
   static const coffee = "$_image/cafe_molido.png";

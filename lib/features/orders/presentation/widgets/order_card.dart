@@ -41,7 +41,7 @@ class OrderCard extends StatelessWidget {
                         style: AppTextStyles.labelLarge,
                       ),
                     ),
-                    OrderStatusPill(status: order.status),
+                    OrderStatusPill(order: order),
                   ],
                 ),
                 Text(

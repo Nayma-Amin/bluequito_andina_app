@@ -14,6 +14,7 @@ import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
+import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
@@ -33,6 +34,7 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
+  int _photo = 0;
 
   void _addToCart(Product product) {
     ref.read(cartProvider.notifier).add(product, quantity: _quantity);
@@ -97,11 +99,18 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           left: 0,
                           right: 0,
                           bottom: 0,
-                          child: Center(
-                            child: ProductImage(
-                              product.image,
-                              height: heroHeight * .76,
-                            ),
+                          height: heroHeight * .76,
+                          child: PageView(
+                            onPageChanged: (i) => setState(() => _photo = i),
+                            children: [
+                              for (final image in product.images)
+                                Center(
+                                  child: ProductImage(
+                                    image,
+                                    height: heroHeight * .76,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         Positioned(
@@ -129,6 +138,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                       ],
                     ),
                   ),
+                  if (product.images.length > 1)
+                    _PhotoDots(count: product.images.length, current: _photo),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
                     child: Column(
@@ -192,6 +203,40 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shows which photo is open. The customer swipes to see the others.
+class _PhotoDots extends StatelessWidget {
+  const _PhotoDots({required this.count, required this.current});
+
+  final int count;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Foto ${current + 1} de $count',
+      child: Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < count; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: i == current ? 22 : 8,
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: i == current ? AppTheme.gold : AppTheme.outline,
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

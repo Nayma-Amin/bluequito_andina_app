@@ -8,6 +8,7 @@ import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
+import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/delete_account_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
@@ -27,6 +28,8 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(isGuestProvider)) return const _GuestProfile();
+
     final user = ref.watch(authProvider);
     final auth = ref.read(authProvider.notifier);
     // The picture sits on the middle of the gold curve.
@@ -143,6 +146,56 @@ class ProfileScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// What a visitor without an account can open here.
+class _GuestProfile extends StatelessWidget {
+  const _GuestProfile();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: ListView(
+        physics: const ClampingScrollPhysics(),
+        padding: EdgeInsets.only(bottom: BottomNavBar.spaceBelow(context)),
+        children: [
+          const CoverHeader(title: 'Perfil'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(22, 26, 22, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const GuestPrompt(
+                  title: 'Ingresa a tu cuenta',
+                  message: 'Guarda tu dirección y sigue tus pedidos.',
+                  next: Routes.profile,
+                ),
+                const SizedBox(height: 22),
+                const ProfileTile(
+                  icon: AssetConst.chat,
+                  title: 'Ayuda por WhatsApp',
+                  subtitle: 'Habla con andina',
+                  onTap: ToastManager.whatsAppPending,
+                ),
+                ProfileTile(
+                  icon: AssetConst.document,
+                  title: 'Términos y condiciones',
+                  subtitle: 'Uso, pedidos y pagos',
+                  onTap: () => context.push(Routes.terms),
+                ),
+                ProfileTile(
+                  icon: AssetConst.shield,
+                  title: 'Política de privacidad',
+                  subtitle: 'Cómo usamos tus datos',
+                  onTap: () => context.push(Routes.privacy),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

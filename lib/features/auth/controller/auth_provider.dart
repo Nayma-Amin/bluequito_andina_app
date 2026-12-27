@@ -29,3 +29,7 @@ class AuthNotifier extends StateNotifier<AppUser> {
 final authProvider = StateNotifierProvider<AuthNotifier, AppUser>(
   (ref) => AuthNotifier(),
 );
+
+/// True while the customer looks around without an account.
+// TODO(auth): replace with the real session once the backend is ready.
+final isGuestProvider = StateProvider<bool>((ref) => false);

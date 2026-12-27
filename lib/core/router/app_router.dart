@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
+import 'package:bluequito_andina_app/features/auth/screens/recover_password_screen.dart';
 import 'package:bluequito_andina_app/features/auth/screens/welcome_screen.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/screens/cart_screen.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/screens/checkout_screen.dart';
@@ -22,7 +23,17 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: Routes.welcome,
     routes: [
-      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: Routes.welcome,
+        builder: (_, state) => WelcomeScreen(
+          next: state.uri.queryParameters['next'],
+          startOnRegister: state.uri.queryParameters['register'] == '1',
+        ),
+      ),
+      GoRoute(
+        path: Routes.recover,
+        builder: (_, _) => const RecoverPasswordScreen(),
+      ),
       GoRoute(
         path: '${Routes.product}/:id',
         builder: (_, state) =>

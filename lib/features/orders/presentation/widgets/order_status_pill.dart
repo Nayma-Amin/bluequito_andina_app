@@ -4,21 +4,27 @@ import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 
 class OrderStatusPill extends StatelessWidget {
-  const OrderStatusPill({super.key, required this.status});
+  const OrderStatusPill({super.key, required this.order});
 
-  final OrderStatus status;
+  final Order order;
 
   @override
   Widget build(BuildContext context) {
+    final (label, background, color) = order.isCancelled
+        ? ('Cancelado', AppTheme.dangerSoft, AppTheme.danger)
+        : order.status == OrderStatus.delivered
+        ? (order.status.label, AppTheme.paleNavy, AppTheme.navy)
+        : (order.status.label, AppTheme.gold, AppTheme.navy);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
-        color: status == OrderStatus.delivered
-            ? AppTheme.paleNavy
-            : AppTheme.gold,
+        color: background,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(status.label, style: AppTextStyles.labelSmall),
+      child: Text(
+        label,
+        style: AppTextStyles.labelSmall.copyWith(color: color),
+      ),
     );
   }
 }

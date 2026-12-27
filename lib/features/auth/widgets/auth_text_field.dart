@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
@@ -17,6 +18,7 @@ class AuthTextField extends StatefulWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.onSubmitted,
+    this.inputFormatters,
     this.onNavy = false,
   });
 
@@ -29,6 +31,7 @@ class AuthTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
 
   /// White label and field, for the navy login screen.
   final bool onNavy;
@@ -67,6 +70,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
             autofillHints: widget.autofillHints,
             textCapitalization: widget.textCapitalization,
             onSubmitted: widget.onSubmitted,
+            inputFormatters: widget.inputFormatters,
             style: AppTextStyles.bodyLarge,
             decoration: InputDecoration(
               filled: true,

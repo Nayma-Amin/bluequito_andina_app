@@ -8,12 +8,12 @@ import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/widgets/order_totals.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/address_card.dart';
+import 'package:bluequito_andina_app/features/checkout/presentation/widgets/card_fields.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/payment_card.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 
@@ -51,19 +51,9 @@ class CheckoutScreen extends ConsumerWidget {
                 Text('Pago con tarjeta', style: AppTextStyles.section),
                 const SizedBox(height: 10),
                 PaymentCard(holder: user.name),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => ToastManager.show(
-                      'Podrás agregar tarjetas cuando conectemos el pago',
-                    ),
-                    child: Text(
-                      'Usar otra tarjeta',
-                      style: AppTextStyles.link,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 16),
+                const CardFields(),
+                const SizedBox(height: 20),
                 OrderTotals(items: items),
               ],
             ),

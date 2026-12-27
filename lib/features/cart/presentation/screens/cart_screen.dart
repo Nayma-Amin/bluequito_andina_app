@@ -10,6 +10,8 @@ import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
+import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
+import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/widgets/cart_item_tile.dart';
@@ -83,7 +85,14 @@ class CartScreen extends ConsumerWidget {
                     const SizedBox(height: 6),
                     PrimaryButton(
                       label: 'Continuar',
-                      onTap: () => context.push(Routes.checkout),
+                      onTap: () => ref.read(isGuestProvider)
+                          ? showGuestSheet(
+                              context,
+                              title: 'Ingresa para pagar',
+                              message: 'Tu carrito te espera.',
+                              next: Routes.checkout,
+                            )
+                          : context.push(Routes.checkout),
                     ),
                   ],
                 ),

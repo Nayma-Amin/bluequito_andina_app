@@ -1,41 +1,57 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/cover_curve.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/logo_ribbon.dart';
+import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
+import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
+import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
+import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_tab_switch.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_text_field.dart';
 
 /// Screen 1. Welcome, login and registration.
-class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key});
+class WelcomeScreen extends ConsumerStatefulWidget {
+  const WelcomeScreen({super.key, this.next, this.startOnRegister = false});
+
+  /// Where to continue after entering. Home when null.
+  final String? next;
+  final bool startOnRegister;
 
   @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen> {
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
-  bool _isRegister = false;
+  late bool _isRegister = widget.startOnRegister;
 
   // TODO(auth): check the fields and the account once the backend is ready.
   void _submit() {
     FocusScope.of(context).unfocus();
-    context.go(Routes.home);
+    ref.read(isGuestProvider.notifier).state = false;
+    if (widget.next == Routes.checkout) {
+      // Keeps the cart behind, so the back button returns to it.
+      context.pushReplacement(Routes.checkout);
+    } else {
+      context.go(widget.next ?? Routes.home);
+    }
   }
 
-  void _forgotPassword() =>
-      ToastManager.show('Te enviaremos un correo para recuperarla');
+  void _enterAsGuest() {
+    ref.read(isGuestProvider.notifier).state = true;
+    context.go(Routes.home);
+  }
 
   @override
   void dispose() {
@@ -76,6 +92,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   top: 0,
                   child: Center(child: LogoRibbon(width: 104)),
                 ),
+                if (widget.next != null)
+                  Positioned(
+                    left: 18,
+                    top: MediaQuery.paddingOf(context).top + 6,
+                    child: RoundIconButton(
+                      icon: AssetConst.back,
+                      label: 'Volver',
+                      background: Colors.white,
+                      onTap: () => goBack(context),
+                    ),
+                  ),
               ],
             ),
             _buildForm(),
@@ -155,7 +182,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
-                  onPressed: _forgotPassword,
+                  onPressed: () => context.push(Routes.recover),
                   child: Text(
                     '¿Olvidaste tu contraseña?',
                     style: AppTextStyles.link.copyWith(color: AppTheme.gold),
@@ -167,6 +194,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               label: _isRegister ? 'Crear cuenta' : 'Ingresar',
               onTap: _submit,
             ),
+            if (widget.next == null) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                onPressed: _enterAsGuest,
+                child: Text(
+                  'Continuar sin cuenta',
+                  style: AppTextStyles.label.copyWith(color: Colors.white),
+                ),
+              ),
+            ],
           ],
         ),
       ),

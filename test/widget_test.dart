@@ -1,4 +1,5 @@
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
+import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/notifications/presentation/providers/notifications_provider.dart';
@@ -62,5 +63,10 @@ void main() {
     for (final order in container.read(ordersProvider)) {
       expect(order.statusDates.length, order.status.index + 1);
     }
+  });
+
+  test('a visitor without an account has no notifications', () {
+    container.read(isGuestProvider.notifier).state = true;
+    expect(container.read(notificationsProvider), isEmpty);
   });
 }

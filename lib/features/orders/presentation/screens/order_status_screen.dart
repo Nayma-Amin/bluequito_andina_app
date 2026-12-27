@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bluequito_andina_app/core/common/app_icon.dart';
+import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
@@ -45,6 +46,8 @@ class OrderStatusScreen extends ConsumerWidget {
       );
     }
 
+    final cancelledOn = order.cancelledOn;
+
     return Scaffold(
       body: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
@@ -54,7 +57,10 @@ class OrderStatusScreen extends ConsumerWidget {
             children: [
               Stack(
                 children: [
-                  OrderTrail(order: order),
+                  if (cancelledOn == null)
+                    OrderTrail(order: order)
+                  else
+                    CoverPhoto(curve: CoverHeader.curveOf(context)),
                   Positioned(
                     left: 18,
                     top: MediaQuery.paddingOf(context).top + 6,
@@ -72,7 +78,9 @@ class OrderStatusScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     Text(
-                      order.status.message,
+                      cancelledOn == null
+                          ? order.status.message
+                          : 'Tu pedido fue cancelado',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.headline.copyWith(
                         color: AppTheme.gold,
@@ -80,7 +88,10 @@ class OrderStatusScreen extends ConsumerWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Pedido #${order.id} confirmado',
+                      cancelledOn == null
+                          ? 'Pedido #${order.id} confirmado'
+                          : 'Pedido #${order.id}, '
+                                '${Formatters.date(cancelledOn)}',
                       style: AppTextStyles.bodyMedium.copyWith(
                         color: Colors.white,
                       ),
@@ -128,7 +139,10 @@ class _OrderSummary extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('Pagado', style: AppTextStyles.bodySmall),
+                  Text(
+                    order.isCancelled ? 'Total' : 'Pagado',
+                    style: AppTextStyles.bodySmall,
+                  ),
                   Text(
                     Formatters.price(order.items.total),
                     style: AppTextStyles.labelLarge.copyWith(fontSize: 19),

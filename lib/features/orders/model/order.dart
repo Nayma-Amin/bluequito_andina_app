@@ -27,6 +27,7 @@ class Order {
     required this.status,
     required this.items,
     required this.address,
+    this.cancelledOn,
   });
 
   final String id;
@@ -36,6 +37,11 @@ class Order {
   final OrderStatus status;
   final List<CartItem> items;
   final String address;
+
+  /// Set when andina cancels the order. [status] stays at its last step.
+  final DateTime? cancelledOn;
+
+  bool get isCancelled => cancelledOn != null;
 
   /// When the customer bought.
   DateTime get date => statusDates.first;

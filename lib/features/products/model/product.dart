@@ -7,7 +7,7 @@ class Product {
     required this.presentation,
     required this.category,
     required this.price,
-    required this.image,
+    required this.images,
     required this.description,
     this.code,
     this.oldPrice,
@@ -28,11 +28,15 @@ class Product {
 
   /// Price before the offer. Null when there is no offer.
   final double? oldPrice;
-  final String image;
+
+  /// The first photo is the main one.
+  final List<String> images;
   final String description;
   final int stock;
 
   final bool isFeatured;
+
+  String get image => images.first;
 
   bool get isAvailable => stock > 0;
   bool get isOnOffer => oldPrice != null;

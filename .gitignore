@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Project documents and AI rules, kept only on this computer
+/AGENTS.md
+/CLAUDE.md
+/GUIDELINE.md
+/RULEBOOK.md
+/docs/*.md

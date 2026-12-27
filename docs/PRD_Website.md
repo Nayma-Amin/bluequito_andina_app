@@ -8,7 +8,7 @@
 | **Delivery** | 25 days, about January 19, 2027 **(to confirm on the order page)** |
 | **Revisions and support** | **(to confirm in the full offer text)** |
 | **Related order** | #FO4235BBC1A06, app and admin panel, $420, due January 5, 2027 |
-| **Version** | 1.1, December 26, 2026 |
+| **Version** | 1.2, December 27, 2026 |
 
 Items marked **(to confirm)** are working choices until the client or team lead answers. They are collected in section 10.
 
@@ -37,7 +37,7 @@ A new Spanish-language online store for customers in Ecuador. It shares one back
 |---|---|---|---|
 | 1 | Inicio | Main banner, featured products, coffee, payment and delivery information | Banners and featured products come from the admin panel |
 | 2 | Tienda | Search, filters, sorting, products | Category, price, availability and offer filters work together; no results shows a helpful message |
-| 3 | Producto | Photos, name, size, price, description, directions, ingredients, quantity | The chosen quantity goes to the cart; an out-of-stock product cannot be added; an offer shows the old and new price |
+| 3 | Producto | Photos, name, code, size, price, description, directions, ingredients, quantity | The chosen quantity goes to the cart; an out-of-stock product cannot be added; an offer shows the old and new price |
 | 4 | Café | Coffee products, ground or whole bean | Only coffee products appear, and the ground and whole bean options filter them |
 | 5 | Ofertas | Products with an active offer | Products appear and disappear with the offer set in the panel |
 | 6 | Carrito | Products, quantities, delivery, total | Totals update immediately; the cart stays after the page is closed |
@@ -76,28 +76,50 @@ A new Spanish-language online store for customers in Ecuador. It shares one back
 
 ## 6. Products received
 
-| Client's name | Name on the box | Size | Price |
-|---|---|---|---|
-| Diabetes | Blood Sugar Support | 60 capsules | $29.99 |
-| Sin Estrés | Sin Stress | 60 capsules on the box, 60 tablets on his website **(to confirm)** | $30.00 |
-| Corazón Saludable | Heart Support | 90 capsules | $39.99 |
-| Cabello | Cebolla, Biotina & Romero | Shampoo 450 ml and treatment 450 ml | $35.00 |
-| Huesos | Joint Support | 90 tablets on the box, 90 capsules on his website **(to confirm)** | $35.00 |
-| Próstata | Prosta-Sana | 90 capsules | $29.99 |
+The 2026 catalog has 48 products with photo, code, use and price. It replaces the six products sent before. These are used in the design:
 
-- Prices are from his current website and must be confirmed for Ecuador.
-- **Coffee products are missing.** The three in the design are samples.
-- **Health wording:** "Diabetes" and "Próstata" name medical conditions, and his current descriptions mention preventing or treating illness. Payment companies and app stores can reject this. The safer choice is to use the names on the boxes and neutral descriptions that Andina approves.
+| Code | Product | Size | Price |
+|---|---|---|---|
+| P101 | Diabetes | 60 capsules | $30.00 |
+| P032 | Estrés y Ansiedad | 60 capsules | $30.00 |
+| P129 | Corazón Saludable | 90 capsules | $35.00 |
+| C501 | Set Cebolla, Biotina y Romero | Shampoo 450 ml and conditioner 450 ml | $35.00 |
+| P139 | Ligamentos Fuertes | 90 tablets on the box, 90 capsules in the table **(to confirm)** | $30.00 |
+| H158 | Prosta Sana | 90 capsules | $30.00 |
+| V159 | Super Energy | 90 tablets | $35.00 |
+| V535 | Triple Magnesio | 120 capsules | $30.00 |
+| V103 | Coral Calcium | 60 capsules | $30.00 |
+
+Ten products show two prices in the catalog **(to confirm)**:
+
+| Code | Product | Table of contents | Product page |
+|---|---|---|---|
+| O301 | Aceite de Orégano 4000 mg | $30.00 | $25.00 |
+| O302 | Aceite de Orégano 2.03 oz | $35.00 | $25.00 |
+| H104 | Garlic & Parsley | $30.00 | $25.00 |
+| H230 | Bedtime Weight Loss | $30.00 | $25.00 |
+| H231 | Graviola Leaf | $30.00 | $25.00 |
+| H232 | Thyroid Support | $30.00 | $19.00 |
+| H233 | Moringa Complex | $30.00 | $25.00 |
+| H234 | Circulation Support | $30.00 | $19.00 |
+| V102 | E-400 | $30.00 | $25.00 |
+| V304 | C-1000 Complex | $30.00 | $25.00 |
+
+- H233 and H234 also appear on other pages at $30.00.
+- **Coffee is not in the catalog.** The three products in the design are samples.
+- **Health wording:** to be discussed when we prepare publishing.
 
 ## 7. Design
 
-- Clear white background, as the client asked.
-- Real mountains: "Iliniza von Quilotoa", public domain, Wikimedia Commons. The coffee photo is by Michal Jarmoluk, CC0, Wikimedia Commons.
-- Logo with a deeper red `#D61018` and a stronger green `#2E9B34`, close to the logo on his boxes. The client approves the final colors.
-- Teal `#18B4C7`, navy `#0C2D69`, pale aqua `#DDF4F7` and yellow `#FEEE00`. Yellow is for main actions only.
-- Fonts: Bricolage Grotesque for headings, Work Sans for text.
-- Order tracking follows a trail along the mountain ridge, as in the app.
-- The app and admin panel need the same logo, white background and mountain photo.
+- **Source:** the client's 2026 catalog (32 pages), received December 27, 2026. He asked for its cover picture and concept in the app and on the website. The admin panel uses the same style.
+- **Colors:** navy `#003756`, gold `#DDB868`, white, and pale navy `#E8F0F4` for soft backgrounds. Red is kept for the logo and for deleting. Gold text is used on navy only, because it is hard to read on white.
+- **Cover photo:** the mountains and lake from the catalog. The copy inside the PDF is 956 x 1350 pixels, so the original file is needed for wide screens.
+- **Gold curve:** the photo ends in the hanging gold curve from the cover. On order tracking, the curve shows the progress of the order.
+- **Logo ribbon:** the logo sits on a white ribbon that hangs from the top.
+- **Price label:** the slanted label from the catalog, with the code in gold and the price in navy.
+- **Buttons:** gold with navy text for main actions.
+- **Font:** Poppins.
+- **Coffee photo:** by Michal Jarmoluk, CC0, Wikimedia Commons.
 
 ## 8. Quality requirements
 
@@ -136,6 +158,8 @@ The 10 pages, the goodwill additions in section 3, the shared data in section 4,
 | 10 | Technology for the website | Team lead decides, using the app's backend |
 | 11 | Terms and privacy texts | Provided by Andina, in Spanish. Sample text until then. |
 | 12 | Deleted accounts | Order data that must be kept, and for how long |
+| 13 | Prices | The correct price for the 10 products in section 6 |
+| 14 | Cover photo | Original image file from his designer, for wide screens |
 
 ## 11. Timeline
 

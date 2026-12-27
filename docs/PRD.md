@@ -9,7 +9,7 @@
 | **Delivery date** | January 5, 2027 |
 | **Revisions** | Unlimited, as stated in the order |
 | **Support** | 60 days after delivery |
-| **Version** | 1.2, December 26, 2026 |
+| **Version** | 1.3, December 27, 2026 |
 
 Items marked **(to confirm)** are working choices until the client answers. They are collected in section 9.
 
@@ -50,13 +50,13 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 
 ### Screen 4. Product list with search and filters
 
-- **Shows:** search box, filters, product cards with photo, name and price.
+- **Shows:** search box, filters, product cards with photo, name and price label.
 - **Filters:** category, price, available now, on offer.
 - **Done when:** search and filters work together; the number of results is correct; an empty result shows a helpful message.
 
 ### Screen 5. Product detail
 
-- **Shows:** photos, name, presentation, price, description, quantity, WhatsApp button.
+- **Shows:** photos, name, presentation, product code, price, description, quantity, WhatsApp button.
 - **Done when:** the chosen quantity is added to the cart; an out-of-stock product cannot be added; an offer shows the old and new price.
 
 ### Screen 6. Cart
@@ -122,7 +122,7 @@ Included in the $420. In Spanish, opened in a web browser, with one admin login.
 |---|---|
 | Login | Enter securely. Nobody else can. |
 | Dashboard | See this week's sales, orders to prepare, orders on the way, low stock and the active banner. |
-| Products | Add, edit and hide products, with photos, description, price, offer price and stock. |
+| Products | Add, edit and hide products, with code, photos, description, price, offer price and stock. |
 | Categories | Add, rename and order categories. |
 | Orders | See products, customer, address and payment status, and change the order status. |
 | Banners and offers | Choose what appears on the Home screen. |
@@ -130,10 +130,15 @@ Included in the $420. In Spanish, opened in a web browser, with one admin login.
 
 ## 6. Design
 
-- Andina's teal `#18B4C7`, navy `#0C2D69`, pale aqua `#DDF4F7` and yellow `#FEEE00`. Red is kept for the logo.
-- Andean mountain layers run through the app: categories are layers and order status is a trail.
-- Yellow is used for main actions only.
-- Fonts: Bricolage Grotesque for headings, Work Sans for text.
+- **Source:** the client's 2026 catalog (32 pages), received December 27, 2026. He asked for its cover picture and concept in the app and on the website. The admin panel uses the same style.
+- **Colors:** navy `#003756`, gold `#DDB868`, white, and pale navy `#E8F0F4` for soft backgrounds. Red is kept for the logo and for deleting. Gold text is used on navy only, because it is hard to read on white.
+- **Cover photo:** the mountains and lake from the catalog. The copy inside the PDF is 956 x 1350 pixels, so the original file is needed for wide screens.
+- **Gold curve:** the photo ends in the hanging gold curve from the cover. On order tracking, the curve shows the progress of the order.
+- **Logo ribbon:** the logo sits on a white ribbon that hangs from the top.
+- **Price label:** the slanted label from the catalog, with the code in gold and the price in navy.
+- **Buttons:** gold with navy text for main actions.
+- **Font:** Poppins.
+- **Cart and Checkout:** same layout as before, with the new colors and font.
 
 ## 7. Quality requirements
 
@@ -172,9 +177,9 @@ Payment provider fees, server hosting, and Google Play and Apple Developer accou
 | 1 | Payment provider | Stripe with a US business account. Stripe does not list Ecuador as a supported business country and restricts some supplement products, so approval must be confirmed first. Alternatives in Ecuador: Payphone, Kushki, Datafast. |
 | 2 | Platforms | Android and iPhone |
 | 3 | App name | Andina |
-| 4 | Products | Selected products from andinanatural.com plus coffee, with Spanish texts approved by Andina |
+| 4 | Products | The 48 products in the 2026 catalog plus coffee, with Spanish texts approved by Andina. Coffee is not in the catalog. |
 | 5 | Product registration | Andina confirms that the products can be sold in Ecuador |
-| 6 | Prices | Current website prices; Andina provides the coffee prices |
+| 6 | Prices | 2026 catalog prices; Andina provides the coffee prices. Ten products show two prices in the catalog, so Andina must confirm them: O301, O302, H104, H230, H231, H232, H233, H234, V102 and V304. The table of contents price is used until then. |
 | 7 | Delivery | Ecuador only, one fixed cost set by Andina |
 | 8 | IVA | Included in the prices shown |
 | 9 | Messaging | WhatsApp, opened from the app |
@@ -182,6 +187,7 @@ Payment provider fees, server hosting, and Google Play and Apple Developer accou
 | 11 | Order cancellation | Customers ask through WhatsApp. There is no cancel button in the app. |
 | 12 | Terms and privacy texts | Provided by Andina, in Spanish. Sample text until then. |
 | 13 | Deleted accounts | Order data that must be kept, and for how long |
+| 14 | Cover photo | Original image file from his designer |
 
 ## 10. Timeline
 
@@ -194,4 +200,4 @@ Payment provider fees, server hosting, and Google Play and Apple Developer accou
 | Jan 3 to 4 | Testing and client changes | Final version ready |
 | Jan 5 | Delivery | App, admin panel and source code |
 
-The client's answers and product details are needed by December 28. Store publishing starts after the client approves the finished app.
+The client's answers and product details are needed by December 30. Store publishing starts after the client approves the finished app.

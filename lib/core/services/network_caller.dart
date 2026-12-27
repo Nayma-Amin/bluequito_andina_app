@@ -1,0 +1,115 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
+import 'package:bluequito_andina_app/core/models/api_response.dart';
+import 'package:bluequito_andina_app/core/services/session_store.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+/// Calls the andina API. Every failure is an [ApiException].
+///
+/// Requests and answers aren't logged: they have passwords and the login.
+class NetworkCaller {
+  NetworkCaller({required this.client, required this.session});
+
+  static const _timeout = Duration(seconds: 15);
+
+  final http.Client client;
+  final SessionStore session;
+
+  Future<ApiResponse> getRequest(String path, {Map<String, String>? query}) =>
+      _send('GET', path, query: query);
+
+  Future<ApiResponse> postRequest(String path, {Map<String, dynamic>? body}) =>
+      _send('POST', path, body: body);
+
+  Future<ApiResponse> putRequest(String path, {Map<String, dynamic>? body}) =>
+      _send('PUT', path, body: body);
+
+  Future<ApiResponse> patchRequest(String path, {Map<String, dynamic>? body}) =>
+      _send('PATCH', path, body: body);
+
+  Future<ApiResponse> deleteRequest(String path) => _send('DELETE', path);
+
+  Future<ApiResponse> _send(
+    String method,
+    String path, {
+    Map<String, String>? query,
+    Map<String, dynamic>? body,
+  }) async {
+    final token = session.token;
+    final url = Uri.parse(
+      '${AppUrls.baseUrl}$path',
+    ).replace(queryParameters: query);
+    final request = http.Request(method, url);
+    if (token != null) request.headers['Authorization'] = 'Bearer $token';
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
+    }
+
+    final http.Response response;
+    try {
+      response = await client
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(_timeout);
+    } on TimeoutException {
+      throw const ApiException(ApiException.noConnection);
+    } on http.ClientException {
+      throw const ApiException(ApiException.noConnection);
+    } on IOException {
+      throw const ApiException(ApiException.noConnection);
+    }
+
+    try {
+      return _read(response);
+    } on ApiException catch (error) {
+      // Unless they logged in again while this request was on its way
+      if (error.code == ApiException.sessionEnded && session.token == token) {
+        await session.clear();
+      }
+      rethrow;
+    }
+  }
+
+  ApiResponse _read(http.Response response) {
+    final dynamic json;
+    try {
+      json = jsonDecode(utf8.decode(response.bodyBytes));
+    } on FormatException {
+      throw const ApiException(ApiException.serverError);
+    }
+
+    if (json case {
+      'success': true,
+      'data': final data,
+    } when response.statusCode < 300) {
+      final meta = json['meta'];
+      return ApiResponse(
+        data: data,
+        total: meta is Map ? meta['total'] as int? : null,
+      );
+    }
+    if (json case {'code': final String code}) {
+      final field = switch (json['errorMessages']) {
+        [{'path': final String path}, ...] when path.isNotEmpty => path,
+        _ => null,
+      };
+      throw ApiException(code, field: field);
+    }
+    throw const ApiException(ApiException.serverError);
+  }
+}
+
+final networkCallerProvider = Provider<NetworkCaller>((ref) {
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return NetworkCaller(
+    client: client,
+    session: ref.watch(sessionStoreProvider),
+  );
+});

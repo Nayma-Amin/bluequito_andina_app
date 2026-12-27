@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
-import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/search_field.dart';
+import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
@@ -59,7 +59,12 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
           ),
           Expanded(
             child: products.isEmpty
-                ? _EmptyResults(onClear: _clear)
+                ? StatusMessage(
+                    title: 'No encontramos productos',
+                    message: 'Prueba con otra palabra o quita los filtros.',
+                    actionLabel: 'Ver todos',
+                    onAction: _clear,
+                  )
                 : ListView(
                     padding: EdgeInsets.only(
                       top: 12,
@@ -79,36 +84,6 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
                     ],
                   ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyResults extends StatelessWidget {
-  const _EmptyResults({required this.onClear});
-
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(40, 60, 40, 140),
-      child: Column(
-        children: [
-          Text(
-            'No encontramos productos',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.section,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Prueba con otra palabra o quita los filtros.',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium,
-          ),
-          const SizedBox(height: 22),
-          PrimaryButton(label: 'Ver todos', height: 50, onTap: onClear),
         ],
       ),
     );

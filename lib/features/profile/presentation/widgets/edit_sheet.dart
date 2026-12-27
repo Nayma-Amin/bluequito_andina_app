@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
+import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_text_field.dart';
@@ -45,7 +46,9 @@ void _showEditSheet(
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppTheme.sheetRadius),
+      ),
     ),
     builder: (_) =>
         _EditSheet(title: title, labels: labels, values: values, onSave: onSave),

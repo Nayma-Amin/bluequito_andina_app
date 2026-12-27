@@ -20,14 +20,14 @@ class OrderCard extends StatelessWidget {
       child: Material(
         color: AppTheme.background,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
-          side: const BorderSide(color: AppTheme.outline, width: 1.4),
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+          side: const BorderSide(color: AppTheme.outline, width: 1.3),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -97,7 +97,9 @@ class OrderThumbs extends StatelessWidget {
               padding: const EdgeInsets.only(right: 7),
               child: ProductThumb(
                 path: item.product.image,
-                tint: AppTheme.background,
+                size: 54,
+                height: 60,
+                radius: 12,
               ),
             ),
           if (extra > 0) Text('+$extra', style: AppTextStyles.label),

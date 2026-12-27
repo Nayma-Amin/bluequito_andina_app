@@ -3,16 +3,21 @@ import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 /// Same steps the admin panel uses.
 enum OrderStatus {
   received('Recibido', 'Recibimos tu pedido'),
-  preparing('En preparación', 'Preparamos tu pedido'),
+  preparing('En preparación', 'Preparamos tu pedido', 'Preparación'),
   onTheWay('En camino', 'Tu pedido va en camino'),
   delivered('Entregado', 'Tu pedido fue entregado');
 
-  const OrderStatus(this.label, this.message);
+  const OrderStatus(this.label, this.message, [this._shortLabel]);
 
   final String label;
 
   /// Title on the order status screen.
   final String message;
+
+  final String? _shortLabel;
+
+  /// Fits under a stop on the gold curve.
+  String get shortLabel => _shortLabel ?? label;
 }
 
 class Order {

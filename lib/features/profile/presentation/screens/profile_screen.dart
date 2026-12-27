@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/andes_photo.dart';
+import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
@@ -17,7 +17,7 @@ import 'package:bluequito_andina_app/features/profile/presentation/widgets/profi
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
-  static const _avatarSize = 92.0;
+  static const _avatarSize = 96.0;
 
   // TODO(auth): delete the account in the backend before leaving.
   Future<void> _deleteAccount(BuildContext context) async {
@@ -29,48 +29,36 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
     final auth = ref.read(authProvider.notifier);
-    final topInset = MediaQuery.paddingOf(context).top;
-    final headerHeight = topInset + 168;
+    // The picture sits on the middle of the gold curve.
+    final avatarTop = CoverHeader.curveOf(context).lowest - 42;
 
     return Scaffold(
       body: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
         child: Stack(
           children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              top: topInset,
-              height: headerHeight - topInset + 40,
-              child: const AndesPhoto(
-                alignment: Alignment.topCenter,
-                fadeTop: .4,
-              ),
-            ),
-            Positioned(
-              left: 24,
-              top: topInset + 12,
-              child: Text('Perfil', style: AppTextStyles.display),
-            ),
-            Container(
-              width: double.infinity,
-              margin: EdgeInsets.only(top: headerHeight),
+            const CoverHeader(),
+            Padding(
               padding: EdgeInsets.fromLTRB(
-                24,
-                _avatarSize / 2 + 8,
-                24,
+                22,
+                avatarTop + _avatarSize + 8,
+                22,
                 BottomNavBar.spaceBelow(context),
-              ),
-              decoration: const BoxDecoration(
-                color: AppTheme.background,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user.name, style: AppTextStyles.title),
+                  Center(
+                    child: Text(
+                      user.name,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.title,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(user.email, style: AppTextStyles.bodyMedium),
+                  Center(
+                    child: Text(user.email, style: AppTextStyles.bodyMedium),
+                  ),
                   const SizedBox(height: 10),
                   ProfileTile(
                     icon: AssetConst.user,
@@ -133,18 +121,24 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             Positioned(
-              left: 20,
-              top: headerHeight - _avatarSize / 2,
-              child: Container(
-                width: _avatarSize,
-                height: _avatarSize,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppTheme.yellow,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 6),
+              left: 0,
+              right: 0,
+              top: avatarTop,
+              child: Center(
+                child: Container(
+                  width: _avatarSize,
+                  height: _avatarSize,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppTheme.navy,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 5),
+                  ),
+                  child: Text(
+                    user.initials,
+                    style: AppTextStyles.display.copyWith(color: AppTheme.gold),
+                  ),
                 ),
-                child: Text(user.initials, style: AppTextStyles.display),
               ),
             ),
           ],

@@ -16,8 +16,8 @@ class AddressCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 8, 16),
       decoration: BoxDecoration(
-        color: AppTheme.aqua,
-        borderRadius: BorderRadius.circular(26),
+        color: AppTheme.paleNavy,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
       ),
       child: Row(
         children: [

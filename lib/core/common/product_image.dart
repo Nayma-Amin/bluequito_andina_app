@@ -29,14 +29,12 @@ class ProductThumb extends StatelessWidget {
   const ProductThumb({
     super.key,
     required this.path,
-    this.tint = AppTheme.aqua,
     this.size = 58,
     this.height,
     this.radius = 18,
   });
 
   final String path;
-  final Color tint;
   final double size;
   final double? height;
   final double radius;
@@ -49,7 +47,7 @@ class ProductThumb extends StatelessWidget {
       height: tileHeight,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: tint,
+        color: AppTheme.paleNavy,
         borderRadius: BorderRadius.circular(radius),
       ),
       child: ProductImage(path, height: tileHeight * .82),

@@ -9,9 +9,9 @@ class PrimaryButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.icon,
-    this.background = AppTheme.yellow,
+    this.background = AppTheme.gold,
     this.foreground = AppTheme.navy,
-    this.height = 58,
+    this.height = 56,
     this.isLoading = false,
   });
 
@@ -34,7 +34,9 @@ class PrimaryButton extends StatelessWidget {
       enabled: enabled,
       child: Material(
         color: enabled ? background : AppTheme.inputFill,
-        shape: const StadiumBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: isLoading ? null : onTap,

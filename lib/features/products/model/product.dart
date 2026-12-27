@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
 
 class Product {
@@ -11,14 +9,17 @@ class Product {
     required this.price,
     required this.image,
     required this.description,
+    this.code,
     this.oldPrice,
     this.stock = 0,
-    this.tint = AppTheme.aqua,
     this.isFeatured = false,
   });
 
   final String id;
   final String name;
+
+  /// Code in andina's catalog, e.g. "P032". Null for the sample coffee.
+  final String? code;
 
   /// Size or number of units, e.g. "60 cápsulas".
   final String presentation;
@@ -31,10 +32,14 @@ class Product {
   final String description;
   final int stock;
 
-  /// Background of the small picture in the cart.
-  final Color tint;
   final bool isFeatured;
 
   bool get isAvailable => stock > 0;
   bool get isOnOffer => oldPrice != null;
+
+  /// Discount in percent. 0 when there is no offer.
+  int get offerPercent {
+    final before = oldPrice;
+    return before == null ? 0 : ((1 - price / before) * 100).round();
+  }
 }

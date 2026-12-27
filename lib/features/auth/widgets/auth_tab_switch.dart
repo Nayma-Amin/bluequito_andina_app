@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
-/// "Ingresar" / "Crear cuenta" switch.
+/// "Ingresar" / "Crear cuenta" switch, on the navy background.
 class AuthTabSwitch extends StatelessWidget {
   const AuthTabSwitch({
     super.key,
@@ -26,13 +26,13 @@ class AuthTabSwitch extends StatelessWidget {
             height: 44,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? AppTheme.navy : Colors.transparent,
-              borderRadius: BorderRadius.circular(22),
+              color: selected ? Colors.white : Colors.transparent,
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Text(
               label,
               style: AppTextStyles.label.copyWith(
-                color: selected ? Colors.white : AppTheme.navy,
+                color: selected ? AppTheme.navy : Colors.white,
               ),
             ),
           ),
@@ -46,8 +46,8 @@ class AuthTabSwitch extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppTheme.aqua,
-        borderRadius: BorderRadius.circular(26),
+        color: AppTheme.onNavySoft,
+        borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
       ),
       child: Row(
         children: [

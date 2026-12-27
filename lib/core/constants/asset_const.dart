@@ -4,15 +4,21 @@ class AssetConst {
 
   // images
   static const appLogo = "$_image/app_logo.png";
-  static const andes = "$_image/andes.jpg";
-  static const bloodSugar = "$_image/blood_sugar.png";
-  static const sinStress = "$_image/sin_stress.png";
-  static const heartSupport = "$_image/heart_support.png";
-  static const onionShampoo = "$_image/onion_shampoo.png";
-  static const jointSupport = "$_image/joint_support.png";
+  static const cover = "$_image/cover.jpg";
+  static const goldFoil = "$_image/gold_foil.jpg";
+
+  // products
+  static const diabetes = "$_image/diabetes.png";
+  static const stress = "$_image/estres_ansiedad.png";
+  static const heart = "$_image/corazon_saludable.png";
+  static const hairSet = "$_image/set_cebolla_biotina.png";
+  static const ligaments = "$_image/ligamentos_fuertes.png";
   static const prostaSana = "$_image/prosta_sana.png";
+  static const superEnergy = "$_image/super_energy.png";
+  static const magnesium = "$_image/triple_magnesio.png";
+  static const coralCalcium = "$_image/coral_calcium.png";
+  static const teaTreeOil = "$_image/aceite_arbol_te.png";
   static const coffee = "$_image/cafe_molido.png";
-  static const rosemaryOil = "$_image/aceite_romero.png";
 
   // bottom navigation
   static const navHome = "$_icon/home.svg";

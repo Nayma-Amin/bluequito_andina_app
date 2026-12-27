@@ -10,8 +10,8 @@ List<CartItem> _sampleCart() {
     quantity: quantity,
   );
   return [
-    item('sin-estres', 1),
-    item('cabello', 1),
+    item('estres-ansiedad', 1),
+    item('set-cebolla-biotina', 1),
     item('cafe-molido', 1),
   ];
 }

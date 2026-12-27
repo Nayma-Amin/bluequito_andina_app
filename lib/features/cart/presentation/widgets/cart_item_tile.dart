@@ -31,10 +31,8 @@ class CartItemTile extends StatelessWidget {
         children: [
           ProductThumb(
             path: product.image,
-            tint: product.tint,
             size: 102,
             height: 116,
-            radius: 26,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -48,7 +46,7 @@ class CartItemTile extends StatelessWidget {
                         product.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.labelLarge,
+                        style: AppTextStyles.label,
                       ),
                     ),
                     RoundIconButton(

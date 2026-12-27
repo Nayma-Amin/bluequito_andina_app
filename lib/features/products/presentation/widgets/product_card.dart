@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/price_text.dart';
+import 'package:bluequito_andina_app/core/common/price_tag.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -27,34 +27,45 @@ class ProductCard extends ConsumerWidget {
     return Material(
       color: AppTheme.background,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(26),
-        side: const BorderSide(color: AppTheme.outline, width: 1.4),
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppTheme.outline, width: 1.3),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => context.push(Routes.productDetail(product.id)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 18, 10, 10),
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(child: ProductImage(product.image, height: 150)),
-              const SizedBox(height: 14),
+              Stack(
+                children: [
+                  Center(child: ProductImage(product.image, height: 136)),
+                  if (product.isOnOffer)
+                    Positioned(
+                      right: 0,
+                      top: 0,
+                      child: _OfferBadge(percent: product.offerPercent),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Text(
                 product.name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.labelSmall,
+                style: AppTextStyles.label.copyWith(fontSize: 14),
               ),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(
                     child: product.isAvailable
-                        ? PriceText(
-                            price: product.price,
-                            oldPrice: product.oldPrice,
-                            style: AppTextStyles.label,
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: PriceTag(price: product.price),
                           )
                         : Text('Agotado', style: AppTextStyles.bodySmall),
                   ),
@@ -64,7 +75,7 @@ class ProductCard extends ConsumerWidget {
                       label: 'Agregar ${product.name} al carrito',
                       size: 36,
                       iconSize: 17,
-                      background: AppTheme.yellow,
+                      background: AppTheme.gold,
                       onTap: () => _addToCart(ref),
                     )
                   else
@@ -74,6 +85,27 @@ class ProductCard extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _OfferBadge extends StatelessWidget {
+  const _OfferBadge({required this.percent});
+
+  final int percent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: AppTheme.gold,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: Text(
+        '-$percent%',
+        style: AppTextStyles.label.copyWith(fontSize: 13),
       ),
     );
   }

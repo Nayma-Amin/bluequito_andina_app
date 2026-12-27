@@ -14,7 +14,7 @@ class PaymentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final white = AppTextStyles.label.copyWith(color: Colors.white);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
+      borderRadius: BorderRadius.circular(22),
       child: SizedBox(
         height: 196,
         width: double.infinity,
@@ -26,13 +26,13 @@ class PaymentCard extends StatelessWidget {
             RidgeLayer(
               top: 110,
               amplitude: 80,
-              color: AppTheme.deepTeal,
+              color: AppTheme.ridgeBlue,
               shape: RidgeShape.hills,
             ),
             RidgeLayer(
               top: 150,
               amplitude: 50,
-              color: AppTheme.teal,
+              color: AppTheme.gold,
               shape: RidgeShape.foothills,
             ),
           ],
@@ -47,7 +47,7 @@ class PaymentCard extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: Text(
                     '•••• •••• •••• 4242',
-                    style: white.copyWith(fontSize: 21, letterSpacing: 2.4),
+                    style: white.copyWith(fontSize: 20, letterSpacing: 1.6),
                   ),
                 ),
                 const SizedBox(height: 8),

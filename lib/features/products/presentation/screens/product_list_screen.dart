@@ -41,49 +41,45 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     final products = _filter.apply(ref.watch(productsProvider));
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            CustomAppBar(title: _filter.category?.label ?? 'Productos'),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: SearchField(
-                hint: 'Buscar productos',
-                controller: _searchCtrl,
-                onChanged: (text) =>
-                    setState(() => _filter = _filter.copyWith(query: text)),
-              ),
+      body: Column(
+        children: [
+          NavyAppBar(title: _filter.category?.label ?? 'Productos'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            child: SearchField(
+              hint: 'Buscar productos',
+              controller: _searchCtrl,
+              onChanged: (text) =>
+                  setState(() => _filter = _filter.copyWith(query: text)),
             ),
-            const SizedBox(height: 12),
-            ProductFilterChips(
-              filter: _filter,
-              onChanged: (filter) => setState(() => _filter = filter),
-            ),
-            Expanded(
-              child: products.isEmpty
-                  ? _EmptyResults(onClear: _clear)
-                  : ListView(
-                      padding: EdgeInsets.only(
-                        top: 14,
-                        bottom: BottomNavBar.spaceBelow(context),
-                      ),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(22, 0, 22, 10),
-                          child: Text(
-                            products.length == 1
-                                ? '1 resultado'
-                                : '${products.length} resultados',
-                            style: AppTextStyles.bodySmall,
-                          ),
-                        ),
-                        ProductGrid(products: products),
-                      ],
+          ),
+          ProductFilterChips(
+            filter: _filter,
+            onChanged: (filter) => setState(() => _filter = filter),
+          ),
+          Expanded(
+            child: products.isEmpty
+                ? _EmptyResults(onClear: _clear)
+                : ListView(
+                    padding: EdgeInsets.only(
+                      top: 12,
+                      bottom: BottomNavBar.spaceBelow(context),
                     ),
-            ),
-          ],
-        ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                        child: Text(
+                          products.length == 1
+                              ? '1 resultado'
+                              : '${products.length} resultados',
+                          style: AppTextStyles.bodySmall,
+                        ),
+                      ),
+                      ProductGrid(products: products),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }

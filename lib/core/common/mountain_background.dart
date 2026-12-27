@@ -105,7 +105,7 @@ class _MountainPainter extends CustomPainter {
       canvas.drawCircle(
         Offset(sun!.x * size.width, sun!.y),
         sun!.radius,
-        paint..color = AppTheme.yellow,
+        paint..color = AppTheme.gold,
       );
     }
     for (final layer in layers) {

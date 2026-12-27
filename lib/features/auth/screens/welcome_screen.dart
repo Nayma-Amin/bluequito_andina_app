@@ -2,9 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/andes_photo.dart';
+import 'package:bluequito_andina_app/core/common/cover_curve.dart';
+import 'package:bluequito_andina_app/core/common/cover_photo.dart';
+import 'package:bluequito_andina_app/core/common/logo_ribbon.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
-import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
@@ -47,71 +48,61 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final photoHeight = math.max(
+      MediaQuery.paddingOf(context).top + 190,
+      MediaQuery.sizeOf(context).height * .35,
+    );
+
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned(
-            left: 0,
-            right: 0,
-            top: 0,
-            height: MediaQuery.sizeOf(context).height * .62,
-            child: const AndesPhoto(
-              alignment: Alignment(-.12, 0),
-              fadeTop: .42,
-            ),
-          ),
-          SafeArea(
-            bottom: false,
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(26, 18, 26, 150),
-                          child: Image.asset(
-                            AssetConst.appLogo,
-                            height: 86,
-                            semanticLabel: 'andina',
-                          ),
-                        ),
-                      ),
-                      _buildForm(),
-                    ],
+      backgroundColor: AppTheme.navy,
+      body: SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Stack(
+              children: [
+                CoverPhoto(
+                  curve: CoverCurve(
+                    edge: photoHeight - 86,
+                    lowest: photoHeight,
                   ),
+                  thickness: 20,
+                  alignment: const Alignment(0, -.9),
                 ),
-              ),
+                const Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  child: Center(child: LogoRibbon(width: 104)),
+                ),
+              ],
             ),
-          ),
-        ],
+            _buildForm(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildForm() {
-    return Container(
+    return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
-        26,
+        14,
         24,
         math.max(24, MediaQuery.paddingOf(context).bottom + 10),
-      ),
-      decoration: const BoxDecoration(
-        color: AppTheme.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
       ),
       child: AutofillGroup(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Tu bienestar natural empieza aquí',
-              style: AppTextStyles.display.copyWith(fontSize: 30),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'Líder en productos naturales',
+                style: AppTextStyles.title.copyWith(color: AppTheme.gold),
+              ),
             ),
             const SizedBox(height: 18),
             AuthTabSwitch(
@@ -121,6 +112,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             const SizedBox(height: 16),
             if (_isRegister) ...[
               AuthTextField(
+                onNavy: true,
                 label: 'Nombre completo',
                 hint: 'María Ejemplo',
                 controller: _nameCtrl,
@@ -129,6 +121,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 autofillHints: const [AutofillHints.name],
               ),
               AuthTextField(
+                onNavy: true,
                 label: 'Teléfono',
                 hint: '099 000 0000',
                 controller: _phoneCtrl,
@@ -137,6 +130,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               ),
             ],
             AuthTextField(
+              onNavy: true,
               label: 'Correo electrónico',
               hint: 'maria@ejemplo.com',
               controller: _emailCtrl,
@@ -144,6 +138,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               autofillHints: const [AutofillHints.email],
             ),
             AuthTextField(
+              onNavy: true,
               label: 'Contraseña',
               hint: 'Al menos 8 caracteres',
               controller: _passwordCtrl,
@@ -163,7 +158,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   onPressed: _forgotPassword,
                   child: Text(
                     '¿Olvidaste tu contraseña?',
-                    style: AppTextStyles.link,
+                    style: AppTextStyles.link.copyWith(color: AppTheme.gold),
                   ),
                 ),
               ),

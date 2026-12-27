@@ -11,7 +11,9 @@ Future<bool> confirmDeleteAccount(BuildContext context) async {
     isScrollControlled: true,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(36)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppTheme.sheetRadius),
+      ),
     ),
     builder: (_) => const _DeleteAccountSheet(),
   );
@@ -47,7 +49,7 @@ class _DeleteAccountSheet extends StatelessWidget {
             const SizedBox(height: 10),
             PrimaryButton(
               label: 'Cancelar',
-              background: AppTheme.aqua,
+              background: AppTheme.paleNavy,
               onTap: () => Navigator.of(context).pop(false),
             ),
           ],

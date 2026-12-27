@@ -27,37 +27,34 @@ class NotificationsScreen extends ConsumerWidget {
     final notifications = ref.watch(notificationsProvider);
 
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const CustomAppBar(title: 'Notificaciones'),
-            Expanded(
-              child: notifications.isEmpty
-                  ? Center(
-                      child: Text(
-                        'No tienes avisos nuevos',
-                        style: AppTextStyles.bodyLarge,
-                      ),
-                    )
-                  : ListView(
-                      padding: EdgeInsets.fromLTRB(
-                        14,
-                        6,
-                        14,
-                        MediaQuery.paddingOf(context).bottom + 16,
-                      ),
-                      children: [
-                        for (final notification in notifications)
-                          NotificationCard(
-                            notification: notification,
-                            onTap: () => _open(context, notification),
-                          ),
-                      ],
+      body: Column(
+        children: [
+          const NavyAppBar(title: 'Notificaciones'),
+          Expanded(
+            child: notifications.isEmpty
+                ? Center(
+                    child: Text(
+                      'No tienes avisos nuevos',
+                      style: AppTextStyles.bodyLarge,
                     ),
-            ),
-          ],
-        ),
+                  )
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      18,
+                      18,
+                      18,
+                      MediaQuery.paddingOf(context).bottom + 16,
+                    ),
+                    children: [
+                      for (final notification in notifications)
+                        NotificationCard(
+                          notification: notification,
+                          onTap: () => _open(context, notification),
+                        ),
+                    ],
+                  ),
+          ),
+        ],
       ),
     );
   }

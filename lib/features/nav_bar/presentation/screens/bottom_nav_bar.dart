@@ -11,7 +11,7 @@ import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_p
 import 'package:bluequito_andina_app/features/nav_bar/model/nav_bar_item.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/widgets/nav_bar_item_widget.dart';
 
-/// Tab shell with the floating bottom navigation.
+/// Tab shell with the bottom navigation.
 class BottomNavBar extends ConsumerWidget {
   const BottomNavBar({
     super.key,
@@ -51,42 +51,31 @@ class BottomNavBar extends ConsumerWidget {
     ),
   ];
 
-  static const double _barHeight = 72;
+  static const double _barHeight = 66;
 
   /// Bottom padding for scrolling content, so nothing stays under the bar.
   /// The shell's Scaffold (extendBody) reports the bar height as padding.
   static double spaceBelow(BuildContext context) =>
-      math.max(_barHeight + 16, MediaQuery.paddingOf(context).bottom) + 16;
+      math.max(_barHeight, MediaQuery.paddingOf(context).bottom) + 16;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cartUnits = ref.watch(cartProvider).units;
-    final bottomPadding = math.max(
-      14.0,
-      MediaQuery.viewPaddingOf(context).bottom,
-    );
+    final bottomPadding = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       extendBody: true,
       // The bar stays behind the keyboard instead of jumping above it.
       resizeToAvoidBottomInset: false,
       body: child,
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.fromLTRB(14, 0, 14, bottomPadding),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: AppTheme.outline)),
+        ),
         child: Container(
-          height: _barHeight,
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            boxShadow: const [
-              BoxShadow(
-                color: AppTheme.shadow,
-                offset: Offset(0, 10),
-                blurRadius: 30,
-              ),
-            ],
-          ),
+          height: _barHeight + bottomPadding,
+          padding: EdgeInsets.fromLTRB(8, 0, 8, bottomPadding),
           child: Row(
             children: [
               for (final item in _items)

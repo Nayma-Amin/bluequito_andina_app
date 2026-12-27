@@ -13,7 +13,7 @@ class ProductGrid extends StatelessWidget {
       children: [
         for (var i = side; i < products.length; i += 2)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 12),
             child: ProductCard(product: products[i]),
           ),
       ],
@@ -23,12 +23,12 @@ class ProductGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: _column(0)),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(child: _column(1)),
         ],
       ),

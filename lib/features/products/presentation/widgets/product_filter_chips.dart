@@ -20,7 +20,7 @@ class ProductFilterChips extends StatelessWidget {
       height: 42,
       child: ListView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         children: [
           _FilterChip(
             label: 'Hasta \$30',
@@ -76,7 +76,8 @@ class _FilterChip extends StatelessWidget {
         selected: selected,
         child: Material(
           color: selected ? AppTheme.navy : AppTheme.background,
-          shape: StadiumBorder(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
             side: BorderSide(
               color: selected ? AppTheme.navy : AppTheme.outline,
               width: 1.4,

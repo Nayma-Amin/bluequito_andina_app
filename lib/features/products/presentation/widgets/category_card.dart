@@ -14,7 +14,7 @@ class CategoryCard extends StatelessWidget {
     required this.onTap,
   });
 
-  static const double height = 112;
+  static const double height = 94;
 
   final ProductCategory category;
   final int count;
@@ -27,16 +27,13 @@ class CategoryCard extends StatelessWidget {
       child: SizedBox(
         height: height,
         child: Material(
-          color: AppTheme.background,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-            side: const BorderSide(color: AppTheme.outline, width: 1.4),
-          ),
+          color: AppTheme.navy,
+          borderRadius: BorderRadius.circular(AppTheme.cardRadius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.only(left: 24, right: 20),
+              padding: const EdgeInsets.only(left: 22, right: 18),
               child: Row(
                 children: [
                   Expanded(
@@ -48,12 +45,16 @@ class CategoryCard extends StatelessWidget {
                           category.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.title,
+                          style: AppTextStyles.title.copyWith(
+                            color: AppTheme.gold,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           Formatters.products(count),
-                          style: AppTextStyles.bodyMedium,
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ],
                     ),
@@ -61,7 +62,7 @@ class CategoryCard extends StatelessWidget {
                   SizedBox(
                     width: 84,
                     child: Center(
-                      child: ProductImage(category.image, height: 90),
+                      child: ProductImage(category.image, height: 80),
                     ),
                   ),
                 ],

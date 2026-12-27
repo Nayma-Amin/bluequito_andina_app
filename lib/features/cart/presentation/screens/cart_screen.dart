@@ -48,7 +48,7 @@ class CartScreen extends ConsumerWidget {
           else ...[
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                padding: const EdgeInsets.fromLTRB(18, 6, 18, 0),
                 children: [
                   for (final item in items)
                     CartItemTile(
@@ -66,7 +66,7 @@ class CartScreen extends ConsumerWidget {
                 RidgeLayer(
                   top: 0,
                   amplitude: 60,
-                  color: AppTheme.teal,
+                  color: AppTheme.gold,
                   shape: RidgeShape.hills,
                 ),
                 RidgeLayer(top: 24, amplitude: 56, color: AppTheme.navy),
@@ -112,7 +112,7 @@ class _EmptyCart extends StatelessWidget {
         RidgeLayer(
           top: 390,
           amplitude: 110,
-          color: AppTheme.teal,
+          color: AppTheme.navy,
           shape: RidgeShape.hills,
         ),
       ],

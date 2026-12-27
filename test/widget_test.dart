@@ -27,7 +27,7 @@ void main() {
   });
 
   test('adding a product already in the cart raises its quantity', () {
-    container.read(cartProvider.notifier).add(_product('sin-estres'));
+    container.read(cartProvider.notifier).add(_product('estres-ansiedad'));
     final items = container.read(cartProvider);
     expect(items.length, 3);
     expect(items.units, 4);
@@ -40,9 +40,9 @@ void main() {
     expect(
       const ProductFilter(
         category: ProductCategory.bienestar,
-        query: 'cabello',
+        query: 'biotina',
       ).apply(dummyProducts),
-      [_product('cabello')],
+      [_product('set-cebolla-biotina')],
     );
     expect(const ProductFilter(offersOnly: true).apply(dummyProducts), [
       _product('corazon-saludable'),

@@ -38,8 +38,8 @@ class NavBarItemWidget extends StatelessWidget {
                 width: 50,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: isActive ? AppTheme.yellow : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
+                  color: isActive ? AppTheme.gold : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Stack(
                   alignment: Alignment.center,
@@ -83,7 +83,7 @@ class NavBarItemWidget extends StatelessWidget {
                 ).clamp(maxScaleFactor: 1.15),
                 style: AppTextStyles.nav.copyWith(
                   color: color,
-                  fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             ],

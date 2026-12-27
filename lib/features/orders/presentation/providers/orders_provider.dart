@@ -22,8 +22,8 @@ List<Order> _sampleOrders() => [
     status: OrderStatus.onTheWay,
     address: _sampleAddress,
     items: [
-      _item('sin-estres', 1),
-      _item('cabello', 1),
+      _item('estres-ansiedad', 1),
+      _item('set-cebolla-biotina', 1),
       _item('cafe-molido', 1),
     ],
   ),
@@ -37,7 +37,7 @@ List<Order> _sampleOrders() => [
     ],
     status: OrderStatus.delivered,
     address: _sampleAddress,
-    items: [_item('huesos', 1), _item('prostata', 1)],
+    items: [_item('ligamentos-fuertes', 1), _item('prosta-sana', 1)],
   ),
   Order(
     id: '1015',

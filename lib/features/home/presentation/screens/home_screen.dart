@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bluequito_andina_app/core/common/cover_curve.dart';
+import 'package:bluequito_andina_app/core/common/cover_photo.dart';
+import 'package:bluequito_andina_app/core/common/logo_ribbon.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/common/search_field.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -21,73 +24,72 @@ class HomeScreen extends ConsumerWidget {
     final user = ref.watch(authProvider);
     final featured = ref.watch(featuredProductsProvider);
 
+    final topInset = MediaQuery.paddingOf(context).top;
+
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: EdgeInsets.only(
-            top: 10,
-            bottom: BottomNavBar.spaceBelow(context),
+      body: ListView(
+        physics: const ClampingScrollPhysics(),
+        padding: EdgeInsets.only(bottom: BottomNavBar.spaceBelow(context)),
+        children: [
+          Stack(
+            children: [
+              CoverPhoto(
+                curve: CoverCurve(edge: topInset + 94, lowest: topInset + 138),
+              ),
+              const Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: Center(child: LogoRibbon()),
+              ),
+              Positioned(
+                right: 18,
+                top: topInset + 6,
+                child: RoundIconButton(
+                  icon: AssetConst.bell,
+                  label: 'Notificaciones',
+                  background: Colors.white,
+                  onTap: () => context.push(Routes.notifications),
+                ),
+              ),
+            ],
           ),
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hola, ${user.firstName}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodyMedium,
-                        ),
-                        Text(
-                          '¿Qué necesitas hoy?',
-                          style: AppTextStyles.headline,
-                        ),
-                      ],
-                    ),
-                  ),
-                  RoundIconButton(
-                    icon: AssetConst.bell,
-                    label: 'Notificaciones',
-                    onTap: () => context.push(Routes.notifications),
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+            child: Text(
+              'Hola, ${user.firstName}. ¿Qué necesitas?',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.title.copyWith(fontSize: 21),
             ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 22),
-              child: SearchField(
-                hint: 'Buscar productos',
-                onTap: () => context.go(Routes.productList),
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: SearchField(
+              hint: 'Buscar productos',
+              onTap: () => context.go(Routes.productList),
             ),
-            const SizedBox(height: 12),
-            OfferBanner(
-              onTap: () => context.push(Routes.productDetail('corazon-saludable')),
+          ),
+          const SizedBox(height: 14),
+          OfferBanner(
+            onTap: () => context.push(Routes.productDetail('corazon-saludable')),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 12, 6, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text('Destacados', style: AppTextStyles.section),
+                ),
+                TextButton(
+                  onPressed: () => context.go(Routes.productList),
+                  child: Text('Ver todos', style: AppTextStyles.link),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(22, 14, 10, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('Destacados', style: AppTextStyles.section),
-                  ),
-                  TextButton(
-                    onPressed: () => context.go(Routes.productList),
-                    child: Text('Ver todos', style: AppTextStyles.link),
-                  ),
-                ],
-              ),
-            ),
-            ProductGrid(products: featured),
-          ],
-        ),
+          ),
+          ProductGrid(products: featured),
+        ],
       ),
     );
   }

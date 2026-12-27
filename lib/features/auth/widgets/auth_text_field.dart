@@ -17,6 +17,7 @@ class AuthTextField extends StatefulWidget {
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
     this.onSubmitted,
+    this.onNavy = false,
   });
 
   final String label;
@@ -29,6 +30,9 @@ class AuthTextField extends StatefulWidget {
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onSubmitted;
 
+  /// White label and field, for the navy login screen.
+  final bool onNavy;
+
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
 }
@@ -37,7 +41,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
   late bool _hidden = widget.isPassword;
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(14),
     borderSide: BorderSide(color: color, width: 1.6),
   );
 
@@ -48,7 +52,12 @@ class _AuthTextFieldState extends State<AuthTextField> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(widget.label, style: AppTextStyles.labelSmall),
+          Text(
+            widget.label,
+            style: AppTextStyles.labelSmall.copyWith(
+              color: widget.onNavy ? Colors.white : null,
+            ),
+          ),
           const SizedBox(height: 6),
           TextField(
             controller: widget.controller,
@@ -61,17 +70,19 @@ class _AuthTextFieldState extends State<AuthTextField> {
             style: AppTextStyles.bodyLarge,
             decoration: InputDecoration(
               filled: true,
-              fillColor: AppTheme.inputFill,
+              fillColor: widget.onNavy ? Colors.white : AppTheme.inputFill,
               hintText: widget.hint,
               hintStyle: AppTextStyles.bodyLarge.copyWith(
                 color: AppTheme.textSecondary,
               ),
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
-                vertical: 15,
+                vertical: 14,
               ),
               enabledBorder: _border(Colors.transparent),
-              focusedBorder: _border(AppTheme.navy),
+              focusedBorder: _border(
+                widget.onNavy ? AppTheme.gold : AppTheme.navy,
+              ),
               suffixIcon: widget.isPassword
                   ? RoundIconButton(
                       icon: AssetConst.eye,

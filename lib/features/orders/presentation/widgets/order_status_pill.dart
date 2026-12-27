@@ -11,12 +11,12 @@ class OrderStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
       decoration: BoxDecoration(
         color: status == OrderStatus.delivered
-            ? AppTheme.aqua
-            : AppTheme.yellow,
-        borderRadius: BorderRadius.circular(14),
+            ? AppTheme.paleNavy
+            : AppTheme.gold,
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Text(status.label, style: AppTextStyles.labelSmall),
     );

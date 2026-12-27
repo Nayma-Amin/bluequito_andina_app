@@ -12,36 +12,33 @@ class LegalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            CustomAppBar(title: document.title),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  24,
-                  6,
-                  24,
-                  MediaQuery.paddingOf(context).bottom + 24,
-                ),
-                children: [
-                  Text(
-                    'Texto de ejemplo. Aquí irá la versión final de andina.',
-                    style: AppTextStyles.bodyMedium,
-                  ),
-                  for (final (i, (heading, text))
-                      in document.sections.indexed) ...[
-                    const SizedBox(height: 22),
-                    Text('${i + 1}. $heading', style: AppTextStyles.section),
-                    const SizedBox(height: 6),
-                    Text(text, style: AppTextStyles.bodyLarge),
-                  ],
-                ],
+      body: Column(
+        children: [
+          NavyAppBar(title: document.title),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                22,
+                18,
+                22,
+                MediaQuery.paddingOf(context).bottom + 24,
               ),
+              children: [
+                Text(
+                  'Texto de ejemplo. Aquí irá la versión final de andina.',
+                  style: AppTextStyles.bodyMedium,
+                ),
+                for (final (i, (heading, text))
+                    in document.sections.indexed) ...[
+                  const SizedBox(height: 22),
+                  Text('${i + 1}. $heading', style: AppTextStyles.section),
+                  const SizedBox(height: 6),
+                  Text(text, style: AppTextStyles.bodyLarge),
+                ],
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -26,8 +26,8 @@ class NotificationCard extends StatelessWidget {
         child: Material(
           color: AppTheme.background,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(26),
-            side: const BorderSide(color: AppTheme.outline, width: 1.4),
+            borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+            side: const BorderSide(color: AppTheme.outline, width: 1.3),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -41,7 +41,7 @@ class NotificationCard extends StatelessWidget {
                     height: 46,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: isOffer ? AppTheme.yellow : AppTheme.aqua,
+                      color: isOffer ? AppTheme.gold : AppTheme.paleNavy,
                       shape: BoxShape.circle,
                     ),
                     child: AppIcon(isOffer ? AssetConst.tag : AssetConst.box),

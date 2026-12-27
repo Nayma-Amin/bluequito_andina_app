@@ -8,7 +8,7 @@ class RoundIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.background = AppTheme.aqua,
+    this.background = AppTheme.paleNavy,
     this.color = AppTheme.navy,
     this.size = 46,
     this.iconSize = 22,

@@ -43,7 +43,7 @@ class ProfileTile extends StatelessWidget {
               height: 46,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isDanger ? AppTheme.dangerSoft : AppTheme.aqua,
+                color: isDanger ? AppTheme.dangerSoft : AppTheme.paleNavy,
                 shape: BoxShape.circle,
               ),
               child: AppIcon(
@@ -77,7 +77,7 @@ class ProfileTile extends StatelessWidget {
                 value: isOn,
                 onChanged: onChanged,
                 activeTrackColor: AppTheme.navy,
-                activeThumbColor: AppTheme.yellow,
+                activeThumbColor: AppTheme.gold,
                 inactiveTrackColor: AppTheme.switchOff,
                 inactiveThumbColor: Colors.white,
                 trackOutlineColor: const WidgetStatePropertyAll(

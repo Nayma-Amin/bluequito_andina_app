@@ -48,38 +48,49 @@ class OrderStatusScreen extends ConsumerWidget {
     return Scaffold(
       body: SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+        child: ColoredBox(
+          color: AppTheme.navy,
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  OrderTrail(order: order),
+                  Positioned(
+                    left: 18,
+                    top: MediaQuery.paddingOf(context).top + 6,
+                    child: RoundIconButton(
+                      icon: AssetConst.back,
+                      label: 'Volver',
+                      background: Colors.white,
+                      onTap: () => goBack(context),
+                    ),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 10, 22, 26),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: RoundIconButton(
-                        icon: AssetConst.back,
-                        label: 'Volver',
-                        onTap: () => goBack(context),
+                    Text(
+                      order.status.message,
+                      textAlign: TextAlign.center,
+                      style: AppTextStyles.headline.copyWith(
+                        color: AppTheme.gold,
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 5),
                     Text(
                       'Pedido #${order.id} confirmado',
-                      style: AppTextStyles.labelSmall,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(order.status.message, style: AppTextStyles.display),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            OrderTrail(order: order),
-            _OrderSummary(order: order),
-          ],
+              _OrderSummary(order: order),
+            ],
+          ),
         ),
       ),
     );
@@ -93,12 +104,19 @@ class _OrderSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return Container(
+      width: double.infinity,
       padding: EdgeInsets.fromLTRB(
+        20,
         22,
-        22,
-        22,
+        20,
         BottomNavBar.spaceBelow(context),
+      ),
+      decoration: const BoxDecoration(
+        color: AppTheme.background,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppTheme.sheetRadius),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,7 +131,7 @@ class _OrderSummary extends StatelessWidget {
                   Text('Pagado', style: AppTextStyles.bodySmall),
                   Text(
                     Formatters.price(order.items.total),
-                    style: AppTextStyles.labelLarge.copyWith(fontSize: 20),
+                    style: AppTextStyles.labelLarge.copyWith(fontSize: 19),
                   ),
                 ],
               ),

@@ -9,7 +9,7 @@
 | **Delivery date** | January 5, 2027 |
 | **Revisions** | Unlimited, as stated in the order |
 | **Support** | 60 days after delivery |
-| **Version** | 1.3, December 27, 2026 |
+| **Version** | 1.4, December 27, 2026 |
 
 Items marked **(to confirm)** are working choices until the client answers. They are collected in section 9.
 
@@ -27,21 +27,23 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 
 | Role | Uses | Can do |
 |---|---|---|
-| Customer | Mobile app | Register, browse, search, buy, pay, follow orders, contact Andina on WhatsApp |
-| Admin | Admin panel in a web browser | Manage products, categories, stock, orders, banners, offers and notifications |
+| Visitor | Mobile app, without an account | Browse, search, use the cart, contact Andina on WhatsApp |
+| Customer | Mobile app | Everything a visitor can do, plus pay, follow orders and manage their account |
+| Admin | Admin panel in a web browser | Manage products, categories, stock, orders, customers, banners, offers, notifications and store settings |
 
 ## 3. Mobile app
 
 ### Screen 1. Welcome, login and registration
 
-- **Shows:** logo, "Ingresar" and "Crear cuenta" tabs, form.
+- **Shows:** logo, "Ingresar" and "Crear cuenta" tabs, form, and an option to continue without an account.
+- **Without an account:** people can browse and fill the cart. The app asks them to log in or register when they go to pay, or open orders or the profile, and keeps their cart.
 - **Fields:** login uses email and password. Registration adds full name and phone.
-- **Done when:** a new customer can register; an existing customer can log in; a forgotten password can be reset by email; wrong details show a clear message in Spanish.
+- **Done when:** a new customer can register; an existing customer can log in; a forgotten password can be reset with a 6-digit code sent by email, on a screen that asks for the code and the new password; wrong details show a clear message in Spanish.
 
 ### Screen 2. Home
 
 - **Shows:** greeting, search, offer banner, featured products.
-- **Done when:** banners, offers and featured products come from the admin panel; tapping one opens the right page; search opens the product list.
+- **Done when:** banners, offers and featured products come from the admin panel, where the admin marks each featured product; tapping one opens the right page; search opens the product list.
 
 ### Screen 3. Categories
 
@@ -57,7 +59,7 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 ### Screen 5. Product detail
 
 - **Shows:** photos, name, presentation, product code, price, description, quantity, WhatsApp button.
-- **Done when:** the chosen quantity is added to the cart; an out-of-stock product cannot be added; an offer shows the old and new price.
+- **Done when:** the customer can swipe between the photos when there are several; the chosen quantity is added to the cart; an out-of-stock product cannot be added; an offer shows the old and new price.
 
 ### Screen 6. Cart
 
@@ -67,12 +69,13 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 ### Screen 7. Checkout
 
 - **Shows:** delivery address, payment by card, order summary.
+- **Card:** it is entered for each order in the payment company's form. Cards are not saved.
 - **Done when:** an address in Ecuador is required; the full total is shown before payment; a successful payment creates one order; a failed payment creates no paid order and lets the customer try again.
 
 ### Screen 8. Order confirmation and status
 
 - **Shows:** order number, current status, products, address, total paid, WhatsApp help.
-- **Statuses:** Recibido, En preparación, En camino, Entregado.
+- **Statuses:** Recibido, En preparación, En camino, Entregado. A cancelled order shows "Cancelado".
 - **Done when:** the status in the app matches the status set in the admin panel.
 
 ### Screen 9. Order history
@@ -82,9 +85,9 @@ Andina sells vitamins, herbal supplements, oils, wellness products and coffee. T
 
 ### Screen 10. Profile and settings
 
-- **Shows:** personal details, addresses, notification settings, WhatsApp help, terms and conditions, privacy policy, log out, delete account.
-- **Done when:** the customer can edit their details and addresses, turn notifications on or off, log out, and delete their account.
-- **Delete account:** the app asks the customer to confirm. The backend then deletes the account, which is shared with the website. What must be kept for past orders is **(to confirm)**.
+- **Shows:** personal details, one delivery address, notification settings, WhatsApp help, terms and conditions, privacy policy, log out, delete account.
+- **Done when:** the customer can edit their details and address, turn notifications on or off, log out, and delete their account.
+- **Delete account:** the app asks the customer to confirm. The backend then deletes the account, which is shared with the website. Past orders are kept without the customer's contact details.
 
 ### Screen 11. Notifications
 
@@ -122,11 +125,13 @@ Included in the $420. In Spanish, opened in a web browser, with one admin login.
 |---|---|
 | Login | Enter securely. Nobody else can. |
 | Dashboard | See this week's sales, orders to prepare, orders on the way, low stock and the active banner. |
-| Products | Add, edit and hide products, with code, photos, description, price, offer price and stock. |
+| Products | Add, edit, hide and feature products, with code, photos, description, price, offer price and stock. |
 | Categories | Add, rename and order categories. |
-| Orders | See products, customer, address and payment status, and change the order status. |
+| Orders | See products, customer, address and payment status, change the order status, and cancel an order. Cancelling returns the products to stock. Refunds are made on the payment company's page. |
+| Customers | Search customers and see their contact details and orders. |
 | Banners and offers | Choose what appears on the Home screen. |
 | Notifications | Write and send an offer to customers. |
+| Settings (Configuración) | Change the delivery cost, the WhatsApp number, and the terms and privacy texts. |
 
 ## 6. Design
 
@@ -180,13 +185,13 @@ Payment provider fees, server hosting, and Google Play and Apple Developer accou
 | 4 | Products | The 48 products in the 2026 catalog plus coffee, with Spanish texts approved by Andina. Coffee is not in the catalog. |
 | 5 | Product registration | Andina confirms that the products can be sold in Ecuador |
 | 6 | Prices | 2026 catalog prices; Andina provides the coffee prices. Ten products show two prices in the catalog, so Andina must confirm them: O301, O302, H104, H230, H231, H232, H233, H234, V102 and V304. The table of contents price is used until then. |
-| 7 | Delivery | Ecuador only, one fixed cost set by Andina |
+| 7 | Delivery | Ecuador only, one fixed cost that Andina sets in the panel |
 | 8 | IVA | Included in the prices shown |
 | 9 | Messaging | WhatsApp, opened from the app |
-| 10 | WhatsApp number | Provided by Andina |
-| 11 | Order cancellation | Customers ask through WhatsApp. There is no cancel button in the app. |
+| 10 | WhatsApp number | Provided by Andina, and changed in the panel |
+| 11 | Order cancellation | Customers ask through WhatsApp, and Andina cancels the order in the panel. There is no cancel button in the app. |
 | 12 | Terms and privacy texts | Provided by Andina, in Spanish. Sample text until then. |
-| 13 | Deleted accounts | Order data that must be kept, and for how long |
+| 13 | Deleted accounts | Orders are kept without contact details. Andina confirms for how long. |
 | 14 | Cover photo | Original image file from his designer |
 
 ## 10. Timeline

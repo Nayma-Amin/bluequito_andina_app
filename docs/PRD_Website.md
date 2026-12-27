@@ -8,7 +8,7 @@
 | **Delivery** | 25 days, about January 19, 2027 **(to confirm on the order page)** |
 | **Revisions and support** | **(to confirm in the full offer text)** |
 | **Related order** | #FO4235BBC1A06, app and admin panel, $420, due January 5, 2027 |
-| **Version** | 1.2, December 27, 2026 |
+| **Version** | 1.3, December 27, 2026 |
 
 Items marked **(to confirm)** are working choices until the client or team lead answers. They are collected in section 10.
 
@@ -62,7 +62,7 @@ A new Spanish-language online store for customers in Ecuador. It shares one back
 | Stock | One number. A sale in either place reduces it, and the last unit cannot be sold twice. |
 | Customers | One account, same email and password |
 | Orders | One list, with the place of purchase: App or Web |
-| Statuses | Recibido, En preparación, En camino, Entregado |
+| Statuses | Recibido, En preparación, En camino, Entregado, and Cancelado |
 | Payments | Same payment company. An order is paid only after the provider confirms it. |
 
 ## 5. Changes to the admin panel

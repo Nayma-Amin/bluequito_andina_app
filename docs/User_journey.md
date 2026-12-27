@@ -3,23 +3,41 @@
 | | |
 |---|---|
 | **Covers** | The mobile app and the admin panel |
-| **Based on** | `PRD.md` version 1.3, and the screens already built |
-| **Version** | 1.0, December 27, 2026 |
+| **Based on** | `PRD.md` version 1.4, and the screens already built |
+| **Version** | 1.1, December 27, 2026 |
 
 The website has its own order, so its journeys will be added when that work starts. It shares the same accounts, products, orders and panel.
 
-Each journey has an ID, such as C3 or A2, so tasks and tests can refer to it. Items marked **(to confirm)** are explained in section 5.
+Each journey has an ID, such as C3 or A2, so tasks and tests can refer to it. Section 5 lists the decisions behind them.
 
 ## 1. Roles
 
 | Role | Enters through | Can do |
 |---|---|---|
-| Customer | The mobile app, with their own account | Browse, buy, follow orders, manage their account, ask for help on WhatsApp |
-| Admin | The admin panel in a web browser, with the one admin login | Manage orders, products, categories, customers, banners, offers and notifications |
+| Visitor | The mobile app, without an account | Browse, search, fill the cart, ask for help on WhatsApp |
+| Customer | The mobile app, with their own account | Everything a visitor can do, plus pay, follow orders and manage their account |
+| Admin | The admin panel in a web browser, with the one admin login | Manage orders, products, categories, customers, banners, offers, notifications and store settings |
 
 The system also acts by itself: it confirms payments, updates stock and sends order notices. Section 4 lists these actions.
 
-## 2. Customer
+## 2. Visitor and customer
+
+Journeys C4, C5 and C8 also work without an account.
+
+### C0. Enter without an account
+
+**Starts at:** Welcome.
+
+1. The visitor chooses to continue without an account, and Home opens.
+2. They browse and add products to the cart.
+3. When they go to pay, or open "Pedidos" or "Perfil", the app asks them to log in or create an account.
+4. After that, they continue where they were.
+
+**Success:** the products they added are still in the cart after logging in.
+
+**Errors**
+- Their account already had a cart: both are joined, and nothing is lost.
+- They go back without logging in: they return to the shop, with the cart as it was.
 
 ### C1. Create an account
 
@@ -54,14 +72,15 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 **Starts at:** Welcome, "¿Olvidaste tu contraseña?".
 
 1. The customer writes their email.
-2. The app says that an email was sent, if the account exists.
-3. They open the email and create a new password **(to confirm: Q3)**.
+2. The app says that a 6-digit code was sent, if the account exists.
+3. They write the code and a new password on the next screen.
 4. They log in with the new password.
 
 **Success:** the old password stops working.
 
 **Errors**
-- The email expired or was already used: they can ask for a new one.
+- The code is wrong, expired or already used: a message says so, and they can ask for a new one.
+- Too many wrong codes: they must ask for a new one.
 
 ### C4. Find a product
 
@@ -74,7 +93,7 @@ The system also acts by itself: it confirms payments, updates stock and sends or
    - Tap the search box, which opens the product list.
    - Open "Categorías" and choose one.
 3. In the list, they search by name and use the filters: up to $30, available, on offer, and category.
-4. They tap a product and see its photo, code, price, size and description.
+4. They tap a product and see its photos, code, price, size and description.
 
 **Success:** the search and filters work together, and the number of results is correct.
 
@@ -101,11 +120,11 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 
 ### C6. Pay
 
-**Starts at:** the cart, "Continuar".
+**Starts at:** the cart, "Continuar". It needs an account (see C0).
 
 1. The customer checks the delivery address, or adds one.
 2. They check the products, delivery and total.
-3. They enter their card in the payment company's secure form.
+3. They enter their card in the payment company's secure form. The card isn't saved.
 4. They tap "Pagar", which shows the exact amount.
 5. The order status screen opens with the order number.
 
@@ -125,7 +144,7 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 2. They open one and see its progress on the gold curve: Recibido, En preparación, En camino, Entregado.
 3. They see the products, the address and the total paid.
 
-**Success:** the status is the same one that the admin set in the panel.
+**Success:** the status is the same one that the admin set in the panel. A cancelled order shows "Cancelado" instead of the progress.
 
 **Errors**
 - No orders yet: a message with a button to see products.
@@ -179,7 +198,7 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 2. "Eliminar mi cuenta" explains what they will lose and asks them to confirm.
 3. If they confirm, the account is deleted and Welcome opens.
 
-**Success:** a deleted account can't log in on the app or the website, and its personal details are removed. What must be kept for past orders is **(to confirm: Q8)**.
+**Success:** a deleted account can't log in on the app or the website, and its personal details are removed. Past orders are kept without contact details.
 
 **Errors**
 - They tap "Cancelar": nothing changes.
@@ -225,7 +244,20 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 
 **Errors**
 - Wrong status chosen: they choose the right one, and the later dates are cleared.
-- The customer asks to cancel **(to confirm: Q2)**.
+- The order can't be found: a message suggests changing the filters.
+
+### A3b. Cancel an order
+
+**Starts at:** the order page, after the customer asks on WhatsApp.
+
+1. The admin chooses "Cancelar pedido" and confirms.
+2. They make the refund on the payment company's page.
+
+**Success:** the order shows "Cancelado", its products return to the stock, and the customer receives a notice.
+
+**Errors**
+- The order was already delivered: it can't be cancelled.
+- Cancelled by mistake: it can't be undone, so the panel asks for confirmation first.
 
 ### A4. Manage products
 
@@ -233,7 +265,7 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 
 1. The admin searches by name or code.
 2. They add or edit a product: name, code, size, category, price, stock, texts and photos.
-3. They choose the main photo, and whether the product shows in the app and on the website.
+3. They choose the main photo, whether the product shows in the app and on the website, and whether it is featured on Home.
 4. They save.
 
 **Success:** the change appears in the app and on the website. Orders already made keep their price.
@@ -305,29 +337,49 @@ The system also acts by itself: it confirms payments, updates stock and sends or
 **Errors**
 - No results: a message says so.
 
+### A10. Change the store settings
+
+**Starts at:** "Configuración".
+
+1. The admin changes the delivery cost, the WhatsApp number, or the terms and privacy texts.
+2. They save.
+
+**Success:** the app and the website use the new values. Orders already made keep their delivery cost.
+
+**Errors**
+- The delivery cost is negative, or the number isn't valid: it isn't saved, and the panel shows which one.
+
 ## 4. What happens automatically
 
 | When | The system |
 |---|---|
 | The payment company confirms a payment | Creates one paid order as "Recibido", lowers the stock and empties the cart |
 | An order changes status | Saves the date and notifies the customer, if they have order notices on |
+| An order is cancelled | Returns its products to the stock and notifies the customer |
 | Stock reaches 5 or less | Shows the product under "Stock bajo" on the dashboard |
 | Stock reaches 0 | Shows "Agotado" to customers |
 | The connection fails anywhere | Shows a clear message and a button to try again |
 
-## 5. Unclear or contradictory in the PRD
+## 5. Decisions
 
-These need a decision before `System_Design.md`. The suggestion is used until someone decides otherwise.
+The PRD was unclear on these points. They were decided on December 27, 2026 and added to `PRD.md` version 1.4. The plan shared with the client was not changed.
 
-| # | Problem | Suggestion | Who decides |
-|---|---|---|---|
-| Q1 | The PRD says that featured products come from the panel, but the panel has no way to choose them. | Add a "Destacado" switch to each product. | Team |
-| Q2 | Customers cancel through WhatsApp, but there is no "Cancelado" status, so a cancelled order can't be closed. The PRD doesn't mention refunds. | Add a "Cancelado" status that returns the stock. Refunds are made on the payment company's page. | Client |
-| Q3 | The PRD says that a password can be reset by email, but the app has no screen for writing the new one. | Send a 6-digit code by email, and add one screen for the code and the new password. | Team |
-| Q4 | The PRD says "addresses", but the app keeps one address. | One address for now. | Team |
-| Q5 | The app asks for an account before showing any product. Apple's review rules can reject an app that requires login just to browse. The website lets visitors browse. | Let people browse without an account, and ask them to log in when they pay. | Team lead |
-| Q6 | Delivery cost, WhatsApp number and legal texts come from andina, but the panel has no place to change them. | Add a "Configuración" section to the panel. | Team lead |
-| Q7 | The checkout shows a saved card, but the PRD doesn't say that cards are saved. | Don't save cards. The customer enters the card for each order. | Team |
-| Q8 | The order information that must be kept after an account is deleted isn't decided. | Keep the order, without the customer's contact details. | Client |
-| Q9 | The PRD says that a product has "photos", but the app shows one. The panel already allows several. | Let customers swipe between photos on the product page. | Team |
-| Q10 | `PRD.md` doesn't list the Customers section, but the panel has it. It comes from the website's PRD. | Add it to `PRD.md`. | Team |
+| # | Topic | Decision |
+|---|---|---|
+| Q1 | Featured products | The admin marks each one with a "Destacado" switch |
+| Q2 | Cancelled orders | "Cancelado" status that returns the stock. Refunds are made on the payment company's page. |
+| Q3 | Forgotten password in the app | 6-digit code by email, and one screen for the code and the new password |
+| Q4 | Delivery addresses | One for each customer |
+| Q5 | Using the app without an account | Browsing and the cart are open. Paying needs an account. |
+| Q6 | Delivery cost, WhatsApp number and legal texts | "Configuración" section in the panel |
+| Q7 | Cards | Not saved |
+| Q8 | Deleted accounts | Orders are kept without contact details. The client can still say for how long. |
+| Q9 | Product photos | The customer can swipe between them |
+| Q10 | Customers in the panel | Added to `PRD.md` |
+
+### Changes these need in the finished screens
+
+| Where | Change |
+|---|---|
+| App | Option on Welcome to continue without an account (Q5), code and new password screen (Q3), swipe between photos (Q9), "Cancelado" on an order (Q2), no saved card at checkout (Q7) |
+| Panel | "Destacado" switch (Q1), cancel an order (Q2), "Configuración" section (Q6) |

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/cover_curve.dart';
@@ -10,9 +11,11 @@ import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+import 'package:bluequito_andina_app/core/utils/validations.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_tab_switch.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_text_field.dart';
@@ -36,21 +39,101 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _passwordCtrl = TextEditingController();
   late bool _isRegister = widget.startOnRegister;
 
-  // TODO(auth): check the fields and the account once the backend is ready.
-  void _submit() {
+  /// What is wrong with each field, by its name in the API.
+  Map<String, String> _errors = {};
+
+  /// An error that isn't about one field.
+  String? _formError;
+  bool _emailTaken = false;
+  bool _isSending = false;
+
+  Map<String, String> _check() {
+    final password = _passwordCtrl.text;
+    final found = {
+      if (_isRegister) ...{
+        'name': Validation.validateName(_nameCtrl.text),
+        'phone': Validation.validatePhone(_phoneCtrl.text),
+      },
+      'email': Validation.validateEmail(_emailCtrl.text),
+      'password': _isRegister
+          ? Validation.validatePassword(password)
+          : Validation.validateRequired(password, 'tu contraseña'),
+    };
+    return {
+      for (final MapEntry(:key, :value) in found.entries) key: ?value,
+    };
+  }
+
+  Future<void> _submit() async {
+    if (_isSending) return;
     FocusScope.of(context).unfocus();
-    ref.read(isGuestProvider.notifier).state = false;
+    final errors = _check();
+    setState(() {
+      _errors = errors;
+      _formError = null;
+      _emailTaken = false;
+      _isSending = errors.isEmpty;
+    });
+    if (errors.isNotEmpty) return;
+
+    final auth = ref.read(authProvider.notifier);
+    final email = _emailCtrl.text.trim();
+    try {
+      if (_isRegister) {
+        await auth.register(
+          name: _nameCtrl.text.trim(),
+          phone: _phoneCtrl.text.trim(),
+          email: email,
+          password: _passwordCtrl.text,
+        );
+      } else {
+        await auth.login(email: email, password: _passwordCtrl.text);
+      }
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _showError(error));
+      return;
+    } finally {
+      if (mounted) setState(() => _isSending = false);
+    }
+    if (!mounted) return;
+    TextInput.finishAutofillContext();
+    _continue();
+  }
+
+  void _showError(ApiException error) {
+    const fields = {'name', 'phone', 'email', 'password'};
+    if (error.field case final field? when fields.contains(field)) {
+      _errors = {field: error.message};
+    } else {
+      _formError = error.message;
+    }
+    _emailTaken = error.code == 'EMAIL_TAKEN';
+  }
+
+  void _clearError(String field) {
+    if (!_errors.containsKey(field)) return;
+    setState(() {
+      _errors = {..._errors}..remove(field);
+      if (field == 'email') _emailTaken = false;
+    });
+  }
+
+  void _showTab({required bool register}) {
+    setState(() {
+      _isRegister = register;
+      _errors = {};
+      _formError = null;
+      _emailTaken = false;
+    });
+  }
+
+  void _continue() {
     if (widget.next == Routes.checkout) {
       // Keeps the cart behind, so the back button returns to it.
       context.pushReplacement(Routes.checkout);
     } else {
       context.go(widget.next ?? Routes.home);
     }
-  }
-
-  void _enterAsGuest() {
-    ref.read(isGuestProvider.notifier).state = true;
-    context.go(Routes.home);
   }
 
   @override
@@ -105,7 +188,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
               ],
             ),
-            _buildForm(),
+            AbsorbPointer(absorbing: _isSending, child: _buildForm()),
           ],
         ),
       ),
@@ -134,13 +217,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             const SizedBox(height: 18),
             AuthTabSwitch(
               isRegister: _isRegister,
-              onChanged: (value) => setState(() => _isRegister = value),
+              onChanged: (value) => _showTab(register: value),
             ),
             const SizedBox(height: 16),
             if (_isRegister) ...[
               AuthTextField(
+                key: const ValueKey('name'),
                 onNavy: true,
                 label: 'Nombre completo',
+                errorText: _errors['name'],
+                onChanged: (_) => _clearError('name'),
                 hint: 'María Ejemplo',
                 controller: _nameCtrl,
                 keyboardType: TextInputType.name,
@@ -148,8 +234,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                 autofillHints: const [AutofillHints.name],
               ),
               AuthTextField(
+                key: const ValueKey('phone'),
                 onNavy: true,
                 label: 'Teléfono',
+                errorText: _errors['phone'],
+                onChanged: (_) => _clearError('phone'),
                 hint: '099 000 0000',
                 controller: _phoneCtrl,
                 keyboardType: TextInputType.phone,
@@ -157,16 +246,33 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               ),
             ],
             AuthTextField(
+              key: const ValueKey('email'),
               onNavy: true,
               label: 'Correo electrónico',
+              errorText: _errors['email'],
+              onChanged: (_) => _clearError('email'),
               hint: 'maria@ejemplo.com',
               controller: _emailCtrl,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
             ),
+            if (_emailTaken)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () => _showTab(register: false),
+                  child: Text(
+                    'Ingresar con este correo',
+                    style: AppTextStyles.link.copyWith(color: AppTheme.gold),
+                  ),
+                ),
+              ),
             AuthTextField(
+              key: const ValueKey('password'),
               onNavy: true,
               label: 'Contraseña',
+              errorText: _errors['password'],
+              onChanged: (_) => _clearError('password'),
               hint: 'Al menos 8 caracteres',
               controller: _passwordCtrl,
               isPassword: true,
@@ -189,15 +295,30 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   ),
                 ),
               ),
+            if (_formError case final error?)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppTheme.dangerSoft,
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 6),
             PrimaryButton(
+              isLoading: _isSending,
               label: _isRegister ? 'Crear cuenta' : 'Ingresar',
               onTap: _submit,
             ),
             if (widget.next == null) ...[
               const SizedBox(height: 4),
               TextButton(
-                onPressed: _enterAsGuest,
+                onPressed: () => context.go(Routes.home),
                 child: Text(
                   'Continuar sin cuenta',
                   style: AppTextStyles.label.copyWith(color: Colors.white),

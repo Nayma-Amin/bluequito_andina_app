@@ -4,6 +4,7 @@ class AssetConst {
 
   // images
   static const appLogo = "$_image/andina_logo.svg";
+  static const appTitle = "$_image/andina_title.svg";
   static const cover = "$_image/cover_photo.jpg";
   static const goldFoil = "$_image/gold_foil.jpg";
 

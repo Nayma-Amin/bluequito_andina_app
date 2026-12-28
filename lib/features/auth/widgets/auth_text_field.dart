@@ -17,9 +17,11 @@ class AuthTextField extends StatefulWidget {
     this.textInputAction = TextInputAction.next,
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
+    this.onChanged,
     this.onSubmitted,
     this.inputFormatters,
     this.onNavy = false,
+    this.errorText,
   });
 
   final String label;
@@ -30,11 +32,15 @@ class AuthTextField extends StatefulWidget {
   final TextInputAction textInputAction;
   final Iterable<String>? autofillHints;
   final TextCapitalization textCapitalization;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final List<TextInputFormatter>? inputFormatters;
 
   /// White label and field, for the navy login screen.
   final bool onNavy;
+
+  /// What is wrong with this field, shown under it.
+  final String? errorText;
 
   @override
   State<AuthTextField> createState() => _AuthTextFieldState();
@@ -50,6 +56,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final hasError = widget.errorText != null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Column(
@@ -69,6 +76,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
             textInputAction: widget.textInputAction,
             autofillHints: widget.autofillHints,
             textCapitalization: widget.textCapitalization,
+            onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
             inputFormatters: widget.inputFormatters,
             style: AppTextStyles.bodyLarge,
@@ -83,7 +91,9 @@ class _AuthTextFieldState extends State<AuthTextField> {
                 horizontal: 16,
                 vertical: 14,
               ),
-              enabledBorder: _border(Colors.transparent),
+              enabledBorder: _border(
+                hasError ? AppTheme.danger : Colors.transparent,
+              ),
               focusedBorder: _border(
                 widget.onNavy ? AppTheme.gold : AppTheme.navy,
               ),
@@ -101,6 +111,21 @@ class _AuthTextFieldState extends State<AuthTextField> {
                   : null,
             ),
           ),
+          if (widget.errorText case final error?)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  error,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: widget.onNavy
+                        ? AppTheme.dangerSoft
+                        : AppTheme.danger,
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

@@ -22,7 +22,6 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
-    final isGuest = ref.watch(isGuestProvider);
     final featured = ref.watch(featuredProductsProvider);
 
     final topInset = MediaQuery.paddingOf(context).top;
@@ -58,7 +57,7 @@ class HomeScreen extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
             child: Text(
-              isGuest
+              user == null
                   ? 'Hola. ¿Qué necesitas?'
                   : 'Hola, ${user.firstName}. ¿Qué necesitas?',
               maxLines: 2,

@@ -10,6 +10,7 @@ import 'package:bluequito_andina_app/features/auth/widgets/auth_text_field.dart'
 /// Edits the customer's name and phone.
 void showDetailsSheet(BuildContext context, WidgetRef ref) {
   final user = ref.read(authProvider);
+  if (user == null) return;
   final auth = ref.read(authProvider.notifier);
   _showEditSheet(
     context,
@@ -23,6 +24,7 @@ void showDetailsSheet(BuildContext context, WidgetRef ref) {
 /// Edits the delivery address.
 void showAddressSheet(BuildContext context, WidgetRef ref) {
   final user = ref.read(authProvider);
+  if (user == null) return;
   final auth = ref.read(authProvider.notifier);
   _showEditSheet(
     context,

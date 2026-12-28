@@ -20,17 +20,22 @@ class ProfileScreen extends ConsumerWidget {
 
   static const _avatarSize = 96.0;
 
-  // TODO(auth): delete the account in the backend before leaving.
-  Future<void> _deleteAccount(BuildContext context) async {
+  // TODO(profile): delete the account in the backend. For now it only logs out.
+  Future<void> _deleteAccount(BuildContext context, AuthNotifier auth) async {
     final confirmed = await confirmDeleteAccount(context);
-    if (confirmed && context.mounted) context.go(Routes.welcome);
+    if (confirmed && context.mounted) _logout(context, auth);
+  }
+
+  void _logout(BuildContext context, AuthNotifier auth) {
+    context.go(Routes.welcome);
+    auth.logout();
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(isGuestProvider)) return const _GuestProfile();
-
     final user = ref.watch(authProvider);
+    if (user == null) return const _GuestProfile();
+
     final auth = ref.read(authProvider.notifier);
     // The picture sits on the middle of the gold curve.
     final avatarTop = CoverHeader.curveOf(context).lowest - 42;
@@ -112,13 +117,13 @@ class ProfileScreen extends ConsumerWidget {
                   ProfileTile(
                     icon: AssetConst.logout,
                     title: 'Cerrar sesión',
-                    onTap: () => context.go(Routes.welcome),
+                    onTap: () => _logout(context, auth),
                   ),
                   ProfileTile(
                     icon: AssetConst.trash,
                     title: 'Eliminar mi cuenta',
                     isDanger: true,
-                    onTap: () => _deleteAccount(context),
+                    onTap: () => _deleteAccount(context, auth),
                   ),
                 ],
               ),

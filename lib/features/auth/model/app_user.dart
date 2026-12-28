@@ -9,6 +9,16 @@ class AppUser {
     this.offerAlerts = false,
   });
 
+  factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
+    name: json['name'] as String,
+    email: json['email'] as String,
+    phone: json['phone'] as String? ?? '',
+    street: json['street'] as String? ?? '',
+    city: json['city'] as String? ?? '',
+    orderAlerts: json['notifyOrders'] as bool? ?? true,
+    offerAlerts: json['notifyOffers'] as bool? ?? false,
+  );
+
   final String name;
   final String email;
   final String phone;

@@ -17,7 +17,11 @@ Product _product(String id) => dummyProducts.firstWhere((p) => p.id == id);
 void main() {
   late ProviderContainer container;
 
-  setUp(() => container = ProviderContainer());
+  setUp(
+    () => container = ProviderContainer(
+      overrides: [isGuestProvider.overrideWithValue(false)],
+    ),
+  );
   tearDown(() => container.dispose());
 
   test('sample cart adds up products and delivery', () {
@@ -74,7 +78,10 @@ void main() {
   });
 
   test('a visitor without an account has no notifications', () {
-    container.read(isGuestProvider.notifier).state = true;
-    expect(container.read(notificationsProvider), isEmpty);
+    final visitor = ProviderContainer(
+      overrides: [isGuestProvider.overrideWithValue(true)],
+    );
+    addTearDown(visitor.dispose);
+    expect(visitor.read(notificationsProvider), isEmpty);
   });
 }

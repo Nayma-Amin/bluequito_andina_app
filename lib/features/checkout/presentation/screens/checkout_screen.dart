@@ -9,6 +9,7 @@ import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
+import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/widgets/order_totals.dart';
@@ -25,6 +26,9 @@ class CheckoutScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(cartProvider);
     final user = ref.watch(authProvider);
+    // The login can end while this screen is open.
+    if (user == null) return const _LoginAgain();
+
     final bottomInset = math.max(
       20.0,
       MediaQuery.paddingOf(context).bottom + 8,
@@ -68,6 +72,33 @@ class CheckoutScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _LoginAgain extends StatelessWidget {
+  const _LoginAgain();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            CustomAppBar(title: 'Finalizar compra'),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(26, 40, 26, 24),
+                child: GuestPrompt(
+                  title: 'Ingresa para pagar',
+                  message: 'Tu carrito te espera.',
+                  next: Routes.checkout,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

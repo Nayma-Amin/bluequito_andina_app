@@ -18,17 +18,32 @@ import 'package:bluequito_andina_app/features/products/presentation/screens/prod
 import 'package:bluequito_andina_app/features/profile/model/legal_document.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/screens/legal_screen.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/screens/profile_screen.dart';
+import 'package:bluequito_andina_app/features/splash/presentation/screens/splash_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: Routes.welcome,
+    initialLocation: Routes.splash,
     routes: [
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: Routes.welcome,
-        builder: (_, state) => WelcomeScreen(
-          next: state.uri.queryParameters['next'],
-          startOnRegister: state.uri.queryParameters['register'] == '1',
-        ),
+        pageBuilder: (_, state) {
+          final next = state.uri.queryParameters['next'];
+          final screen = WelcomeScreen(
+            next: next,
+            startOnRegister: state.uri.queryParameters['register'] == '1',
+          );
+          if (next != null) {
+            return MaterialPage(key: state.pageKey, child: screen);
+          }
+          // Fades in, because the splash screen has the same photo.
+          return CustomTransitionPage(
+            key: state.pageKey,
+            child: screen,
+            transitionsBuilder: (_, animation, _, child) =>
+                FadeTransition(opacity: animation, child: child),
+          );
+        },
       ),
       GoRoute(
         path: Routes.recover,

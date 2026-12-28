@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
@@ -8,10 +9,14 @@ class LogoRibbon extends StatelessWidget {
 
   final double width;
 
+  /// Height of the logo compared to its width.
+  static const double _logoRatio = 1.0955;
+
   @override
   Widget build(BuildContext context) {
     // The logo stays below the status bar and the camera cutout.
     final topInset = MediaQuery.paddingOf(context).top;
+    final logoWidth = width * .66;
     return SizedBox(
       width: width,
       child: CustomPaint(
@@ -23,7 +28,12 @@ class LogoRibbon extends StatelessWidget {
             width * .17,
             width * .26,
           ),
-          child: Image.asset(AssetConst.appLogo, semanticLabel: 'andina'),
+          child: SvgPicture.asset(
+            AssetConst.appLogo,
+            width: logoWidth,
+            height: logoWidth * _logoRatio,
+            semanticsLabel: 'andina',
+          ),
         ),
       ),
     );

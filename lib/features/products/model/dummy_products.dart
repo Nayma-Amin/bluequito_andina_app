@@ -3,10 +3,16 @@ import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
 
 // TODO(api): replace with the products from the backend. Names, codes, sizes
-// and prices are from andina's 2026 catalog. Stock, the offer, the
-// descriptions and the coffee are samples.
+// and prices are from andina's 2026 catalog. The coffee is from
+// andina's message of December 28, 2026. Stock, the offer and the other
+// descriptions are samples.
 const _pendingText =
     'Aquí verás los ingredientes, la presentación y el modo de uso.';
+
+// From the coffee bags.
+const _coffeeText =
+    '100% arábica. Cultivado y cosechado en regiones andinas y volcánicas '
+    'de altitud ideal.';
 
 const List<Product> dummyProducts = [
   Product(
@@ -132,12 +138,24 @@ const List<Product> dummyProducts = [
   ),
   Product(
     id: 'cafe-molido',
-    name: 'Café molido',
-    presentation: '340 g',
+    name: 'Café Molido',
+    code: 'AC250',
+    presentation: '250 g, tostado medio',
     category: ProductCategory.cafe,
-    price: 12,
-    images: [AssetConst.coffee],
-    description: 'Café molido en bolsa de 340 g. $_pendingText',
+    price: 12.99,
+    images: [AssetConst.groundCoffee],
+    description: _coffeeText,
     stock: 60,
+  ),
+  Product(
+    id: 'cafe-grano',
+    name: 'Café en Grano',
+    code: 'AC340',
+    presentation: '340 g, tostado medio',
+    category: ProductCategory.cafe,
+    price: 19.99,
+    images: [AssetConst.wholeBeanCoffee],
+    description: _coffeeText,
+    stock: 40,
   ),
 ];

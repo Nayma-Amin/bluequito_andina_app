@@ -3,7 +3,7 @@ class AssetConst {
   static const _icon = "assets/icons";
 
   // images
-  static const appLogo = "$_image/app_logo.png";
+  static const appLogo = "$_image/andina_logo.svg";
   static const cover = "$_image/cover.jpg";
   static const goldFoil = "$_image/gold_foil.jpg";
 
@@ -19,7 +19,8 @@ class AssetConst {
   static const magnesiumSide = "$_image/triple_magnesio_2.png";
   static const coralCalcium = "$_image/coral_calcium.png";
   static const teaTreeOil = "$_image/aceite_arbol_te.png";
-  static const coffee = "$_image/cafe_molido.png";
+  static const groundCoffee = "$_image/cafe_molido_250g.png";
+  static const wholeBeanCoffee = "$_image/cafe_grano_340g.png";
 
   // bottom navigation
   static const navHome = "$_icon/home.svg";

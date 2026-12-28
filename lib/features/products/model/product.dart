@@ -18,7 +18,7 @@ class Product {
   final String id;
   final String name;
 
-  /// Code in andina's catalog, e.g. "P032". Null for the sample coffee.
+  /// Code in andina's catalog, e.g. "P032". Null when it has none.
   final String? code;
 
   /// Size or number of units, e.g. "60 cápsulas".

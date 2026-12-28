@@ -1,12 +1,12 @@
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 
-/// Product sections, in the order they appear on the Categories screen.
+/// Product sections, always from A to Z.
 enum ProductCategory {
-  vitaminas('Vitaminas', AssetConst.superEnergy),
-  hierbas('Hierbas', AssetConst.stress),
   aceites('Aceites', AssetConst.teaTreeOil),
   bienestar('Bienestar', AssetConst.hairSet),
-  cafe('Café', AssetConst.coffee);
+  cafe('Café', AssetConst.groundCoffee),
+  hierbas('Hierbas', AssetConst.stress),
+  vitaminas('Vitaminas', AssetConst.superEnergy);
 
   const ProductCategory(this.label, this.image);
 

@@ -23,8 +23,8 @@ void main() {
   test('sample cart adds up products and delivery', () {
     final items = container.read(cartProvider);
     expect(items.units, 3);
-    expect(Formatters.price(items.subtotal), r'$77.00');
-    expect(Formatters.price(items.total), r'$80.50');
+    expect(Formatters.price(items.subtotal), r'$77.99');
+    expect(Formatters.price(items.total), r'$81.49');
   });
 
   test('adding a product already in the cart raises its quantity', () {
@@ -37,6 +37,7 @@ void main() {
   test('search ignores accents and works together with filters', () {
     expect(const ProductFilter(query: 'cafe').apply(dummyProducts), [
       _product('cafe-molido'),
+      _product('cafe-grano'),
     ]);
     expect(
       const ProductFilter(
@@ -48,6 +49,13 @@ void main() {
     expect(const ProductFilter(offersOnly: true).apply(dummyProducts), [
       _product('corazon-saludable'),
     ]);
+  });
+
+  test('categories go from A to Z', () {
+    expect(
+      [for (final category in ProductCategory.values) category.label],
+      ['Aceites', 'Bienestar', 'Café', 'Hierbas', 'Vitaminas'],
+    );
   });
 
   test('every notification opens an existing order or product', () {

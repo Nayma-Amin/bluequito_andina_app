@@ -10,6 +10,7 @@ class CoverPhoto extends StatelessWidget {
     required this.curve,
     this.thickness = 12,
     this.alignment = const Alignment(0, -.67),
+    this.shaded = false,
   });
 
   final CoverCurve curve;
@@ -20,7 +21,17 @@ class CoverPhoto extends StatelessWidget {
   /// Part of the photo that is shown.
   final Alignment alignment;
 
+  /// Navy shade at the bottom, so a white title can be read.
+  final bool shaded;
+
   double get height => curve.lowest + thickness;
+
+  static const _shade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x00003756), Color(0x80003756)],
+    stops: [.2, .75],
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -33,12 +44,16 @@ class CoverPhoto extends StatelessWidget {
             bottom: thickness,
             child: ClipPath(
               clipper: _PhotoClipper(curve),
-              child: Image.asset(
-                AssetConst.cover,
-                fit: BoxFit.cover,
-                alignment: alignment,
-                filterQuality: FilterQuality.medium,
-                excludeFromSemantics: true,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(gradient: shaded ? _shade : null),
+                child: Image.asset(
+                  AssetConst.cover,
+                  fit: BoxFit.cover,
+                  alignment: alignment,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                ),
               ),
             ),
           ),
@@ -95,7 +110,7 @@ class GoldFoil extends StatelessWidget {
   }
 }
 
-/// Cover photo at the top of a tab, with the title over a white glow.
+/// Cover photo at the top of a tab, with a white title.
 class CoverHeader extends StatelessWidget {
   const CoverHeader({super.key, this.title});
 
@@ -112,37 +127,25 @@ class CoverHeader extends StatelessWidget {
     final topInset = MediaQuery.paddingOf(context).top;
     return Stack(
       children: [
-        CoverPhoto(curve: curveOf(context)),
+        CoverPhoto(curve: curveOf(context), shaded: title != null),
         if (title != null)
           Positioned(
             left: 0,
             right: 0,
             top: topInset - 10,
             height: 108,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Transform.scale(
-                  scaleX: 3.1,
-                  child: const SizedBox.square(
-                    dimension: 108,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          colors: [Color(0xF5FFFFFF), Color(0x00FFFFFF)],
-                          stops: [.35, 1],
-                        ),
-                      ),
-                    ),
-                  ),
+            child: Center(
+              child: Text(
+                title!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.display.copyWith(
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(color: Color(0x99003756), blurRadius: 10),
+                  ],
                 ),
-                Text(
-                  title!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.display,
-                ),
-              ],
+              ),
             ),
           ),
       ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
@@ -13,6 +15,12 @@ class AuthNotifier extends StateNotifier<AppUser?> {
 
   final AuthRepository _repository;
   final SessionStore _session;
+
+  Future<void> _savingAlerts = Future.value();
+  int _alertsToSave = 0;
+
+  /// The last answer of the account, while switches are being saved.
+  AppUser? _inAccount;
 
   /// The API can end the login at any moment. They continue as a visitor.
   void _onSessionChanged() {
@@ -60,20 +68,59 @@ class AuthNotifier extends StateNotifier<AppUser?> {
     await ended;
   }
 
-  // TODO(profile): save these four in the backend.
-  void updateDetails({required String name, required String phone}) {
-    state = state?.copyWith(name: name, phone: phone);
+  /// Throws an [ApiException] when it wasn't saved, and nothing changes.
+  Future<void> updateDetails({
+    required String name,
+    required String phone,
+  }) async {
+    final saved = await _repository.updateMe({'name': name, 'phone': phone});
+    if (mounted) state = state?.copyWith(name: saved.name, phone: saved.phone);
   }
 
-  void updateAddress({required String street, required String city}) {
-    state = state?.copyWith(street: street, city: city);
+  /// Like [updateDetails]. Earlier orders keep their own address.
+  Future<void> updateAddress({
+    required String street,
+    required String city,
+  }) async {
+    final saved = await _repository.updateMe({'street': street, 'city': city});
+    if (mounted) {
+      state = state?.copyWith(street: saved.street, city: saved.city);
+    }
   }
 
-  void setOrderAlerts(bool value) =>
-      state = state?.copyWith(orderAlerts: value);
+  /// The switches move at once. When the change wasn't saved they return to
+  /// what the account has, and this throws an [ApiException].
+  Future<void> setOrderAlerts(bool value) => _setAlerts({
+    'notifyOrders': value,
+  }, state?.copyWith(orderAlerts: value));
 
-  void setOfferAlerts(bool value) =>
-      state = state?.copyWith(offerAlerts: value);
+  Future<void> setOfferAlerts(bool value) => _setAlerts({
+    'notifyOffers': value,
+  }, state?.copyWith(offerAlerts: value));
+
+  Future<void> _setAlerts(Map<String, bool> changes, AppUser? changed) async {
+    if (changed == null) return;
+    if (_alertsToSave == 0) _inAccount = state;
+    _alertsToSave++;
+    state = changed;
+    // One after another, so the last tap is what stays saved
+    final before = _savingAlerts;
+    final done = Completer<void>();
+    _savingAlerts = done.future;
+    await before;
+    try {
+      _inAccount = await _repository.updateMe(changes);
+    } finally {
+      _alertsToSave--;
+      done.complete();
+      if (mounted && _alertsToSave == 0 && state?.id == changed.id) {
+        state = state?.copyWith(
+          orderAlerts: _inAccount?.orderAlerts,
+          offerAlerts: _inAccount?.offerAlerts,
+        );
+      }
+    }
+  }
 
   @override
   void dispose() {

@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
+import 'package:bluequito_andina_app/features/cart/data/cart_store.dart';
+import 'package:bluequito_andina_app/features/cart/model/saved_cart.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/delete_account_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
@@ -21,14 +25,25 @@ class ProfileScreen extends ConsumerWidget {
   static const _avatarSize = 96.0;
 
   // TODO(profile): delete the account in the backend. For now it only logs out.
-  Future<void> _deleteAccount(BuildContext context, AuthNotifier auth) async {
+  Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final confirmed = await confirmDeleteAccount(context);
-    if (confirmed && context.mounted) _logout(context, auth);
+    if (confirmed && context.mounted) _logout(context, ref);
   }
 
-  void _logout(BuildContext context, AuthNotifier auth) {
+  void _logout(BuildContext context, WidgetRef ref) {
+    final auth = ref.read(authProvider.notifier);
+    final cartStore = ref.read(cartStoreProvider);
     context.go(Routes.welcome);
     auth.logout();
+    cartStore.write(const SavedCart());
+  }
+
+  Future<void> _save(Future<void> change) async {
+    try {
+      await change;
+    } on ApiException catch (error) {
+      ToastManager.show(error.message);
+    }
   }
 
   @override
@@ -87,14 +102,14 @@ class ProfileScreen extends ConsumerWidget {
                     title: 'Avisos de pedidos',
                     subtitle: 'Cambios de estado',
                     value: user.orderAlerts,
-                    onChanged: auth.setOrderAlerts,
+                    onChanged: (value) => _save(auth.setOrderAlerts(value)),
                   ),
                   ProfileTile(
                     icon: AssetConst.tag,
                     title: 'Ofertas',
                     subtitle: 'Promociones especiales',
                     value: user.offerAlerts,
-                    onChanged: auth.setOfferAlerts,
+                    onChanged: (value) => _save(auth.setOfferAlerts(value)),
                   ),
                   ProfileTile(
                     icon: AssetConst.chat,
@@ -118,13 +133,13 @@ class ProfileScreen extends ConsumerWidget {
                   ProfileTile(
                     icon: AssetConst.logout,
                     title: 'Cerrar sesión',
-                    onTap: () => _logout(context, auth),
+                    onTap: () => _logout(context, ref),
                   ),
                   ProfileTile(
                     icon: AssetConst.trash,
                     title: 'Eliminar mi cuenta',
                     isDanger: true,
-                    onTap: () => _deleteAccount(context, auth),
+                    onTap: () => _deleteAccount(context, ref),
                   ),
                 ],
               ),

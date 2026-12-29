@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
+import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/products/model/dummy_products.dart';
@@ -66,7 +68,15 @@ List<Order> _sampleOrders() => [
   ),
 ];
 
-final ordersProvider = Provider<List<Order>>((ref) => _sampleOrders());
+// TODO(api): the orders just paid, until the real ones come from the backend.
+final paidOrdersProvider = StateProvider<List<Order>>((ref) {
+  ref.watch(authProvider.select((user) => user?.id));
+  return const [];
+});
+
+final ordersProvider = Provider<List<Order>>(
+  (ref) => [...ref.watch(paidOrdersProvider), ..._sampleOrders()],
+);
 
 final orderProvider = Provider.family<Order?, String>(
   (ref, id) => ref.watch(ordersProvider).where((o) => o.id == id).firstOrNull,

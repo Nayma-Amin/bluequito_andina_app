@@ -180,6 +180,25 @@ class CartNotifier extends StateNotifier<AsyncValue<Cart>> {
     (items) => items.where((item) => item.product.id != productId).toList(),
   );
 
+  /// The account has to have the last changes before paying.
+  Future<void> saveChanges() async {
+    if (_saved?.isPending ?? false) await refresh();
+    if (_saved?.isPending ?? false) {
+      throw const ApiException(ApiException.noConnection);
+    }
+  }
+
+  /// The backend already emptied it.
+  void bought() {
+    if (!mounted) return;
+    final cart = state.value;
+    if (cart == null) return;
+    final empty = cart.withItems(const []);
+    _changes++;
+    state = AsyncData(empty);
+    _keep(empty, isPending: false);
+  }
+
   /// They read what changed, so it isn't said again.
   void noticesSeen() {
     if (!mounted) return;

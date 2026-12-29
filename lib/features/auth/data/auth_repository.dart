@@ -56,6 +56,12 @@ class AuthRepository {
     return AppUser.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Only what is sent changes.
+  Future<AppUser> updateMe(Map<String, dynamic> changes) async {
+    final response = await _api.patchRequest('/me', body: changes);
+    return AppUser.fromJson(response.data as Map<String, dynamic>);
+  }
+
   /// Without internet the phone still forgets the login, and the session in
   /// the backend ends later on its own date.
   Future<void> logout() async {

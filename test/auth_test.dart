@@ -170,6 +170,86 @@ void main() {
     expect(await savedLogin(), isNull);
   });
 
+  group('the profile', () {
+    var isOffline = false;
+    late Map<String, dynamic> saved;
+
+    setUp(() {
+      isOffline = false;
+      saved = {..._user};
+    });
+
+    Future<ProviderContainer> loggedIn() async {
+      final app = appWith((request) async {
+        if (request.url.path.endsWith('/login')) {
+          return _ok({'token': 'abc', 'user': saved});
+        }
+        if (isOffline) throw http.ClientException('off');
+        expect(request.method, 'PATCH');
+        expect(request.url.path, '/api/v1/me');
+        saved.addAll(jsonDecode(request.body) as Map<String, dynamic>);
+        return _ok(saved);
+      });
+      await logIn(app);
+      return app;
+    }
+
+    test('saves the details and the address in the account', () async {
+      final app = await loggedIn();
+      final auth = app.read(authProvider.notifier);
+      await auth.updateDetails(name: 'Ana Vega', phone: '098 000 0000');
+      await auth.updateAddress(street: 'Av. Ejemplo 1', city: 'Quito');
+      expect(saved, containsPair('name', 'Ana Vega'));
+      expect(saved, containsPair('phone', '098 000 0000'));
+      expect(saved, containsPair('street', 'Av. Ejemplo 1'));
+      expect(saved, containsPair('city', 'Quito'));
+      final user = app.read(authProvider)!;
+      expect(user.name, 'Ana Vega');
+      expect(user.hasAddress, isTrue);
+    });
+
+    test('keeps the earlier details when they weren\'t saved', () async {
+      final app = await loggedIn();
+      isOffline = true;
+      await expectLater(
+        app
+            .read(authProvider.notifier)
+            .updateDetails(name: 'Ana', phone: '098 000 0000'),
+        throwsA(isA<ApiException>()),
+      );
+      expect(app.read(authProvider)?.name, 'María Ejemplo');
+    });
+
+    test('a switch moves at once, and the last tap stays saved', () async {
+      final app = await loggedIn();
+      final auth = app.read(authProvider.notifier);
+      final taps = [
+        for (final value in [true, false, true]) auth.setOfferAlerts(value),
+      ];
+      expect(app.read(authProvider)?.offerAlerts, isTrue);
+      await Future.wait(taps);
+      expect(app.read(authProvider)?.offerAlerts, isTrue);
+      expect(saved['notifyOffers'], isTrue);
+      expect(saved['notifyOrders'], isTrue);
+    });
+
+    test('a switch returns when it wasn\'t saved', () async {
+      final app = await loggedIn();
+      isOffline = true;
+      final auth = app.read(authProvider.notifier);
+      final taps = [
+        for (final value in [false, true, false])
+          expectLater(
+            auth.setOrderAlerts(value),
+            throwsA(isA<ApiException>()),
+          ),
+      ];
+      expect(app.read(authProvider)?.orderAlerts, isFalse);
+      await Future.wait(taps);
+      expect(app.read(authProvider)?.orderAlerts, isTrue);
+    });
+  });
+
   test('asks for a code and saves the new password', () async {
     final sent = <String, dynamic>{};
     final app = appWith((request) async {

@@ -95,6 +95,8 @@ class OrderStatusScreen extends ConsumerWidget {
                         color: Colors.white,
                       ),
                     ),
+                    if (order.cancelReason case final reason?)
+                      _CancelReason(reason),
                   ],
                 ),
               ),
@@ -102,6 +104,39 @@ class OrderStatusScreen extends ConsumerWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _CancelReason extends StatelessWidget {
+  const _CancelReason(this.reason);
+
+  final String reason;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+      decoration: BoxDecoration(
+        color: AppTheme.onNavySoft,
+        borderRadius: BorderRadius.circular(AppTheme.cardRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Motivo',
+            style: AppTextStyles.bodySmall.copyWith(color: AppTheme.gold),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            reason,
+            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+          ),
+        ],
       ),
     );
   }

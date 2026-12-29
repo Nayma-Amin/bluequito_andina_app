@@ -29,6 +29,7 @@ class Order {
     required this.deliveryCost,
     required this.address,
     this.cancelledOn,
+    this.cancelReason,
   });
 
   final String id;
@@ -42,6 +43,9 @@ class Order {
 
   /// Set when andina cancels the order. [status] stays at its last step.
   final DateTime? cancelledOn;
+
+  /// Why andina cancelled it, in their own words.
+  final String? cancelReason;
 
   double get total => items.subtotal + deliveryCost;
 

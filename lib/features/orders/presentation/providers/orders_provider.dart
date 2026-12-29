@@ -49,6 +49,7 @@ List<Order> _sampleOrders() => [
     statusDates: [DateTime(2026, 11, 26)],
     status: OrderStatus.received,
     cancelledOn: DateTime(2026, 11, 27),
+    cancelReason: 'Cancelamos el pedido como nos pediste por WhatsApp.',
     address: _sampleAddress,
     deliveryCost: _sampleDelivery,
     items: [_item('triple-magnesio', 1)],

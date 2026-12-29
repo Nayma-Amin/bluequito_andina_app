@@ -1,31 +1,31 @@
-import 'package:bluequito_andina_app/features/products/model/product.dart';
-import 'package:bluequito_andina_app/features/products/model/product_category.dart';
-
-/// Search text and filter chips on the product list.
+/// Search text and filter chips on the product list. The API does the search.
 class ProductFilter {
   const ProductFilter({
-    this.query = '',
-    this.category,
+    this.search = '',
+    this.categoryId,
     this.upTo30 = false,
     this.availableOnly = false,
     this.offersOnly = false,
   });
 
-  final String query;
-  final ProductCategory? category;
+  final String search;
+  final String? categoryId;
   final bool upTo30;
   final bool availableOnly;
   final bool offersOnly;
 
+  /// The longest text the API accepts.
+  static const maxSearchLength = 80;
+
   ProductFilter copyWith({
-    String? query,
+    String? search,
     bool? upTo30,
     bool? availableOnly,
     bool? offersOnly,
   }) {
     return ProductFilter(
-      query: query ?? this.query,
-      category: category,
+      search: search ?? this.search,
+      categoryId: categoryId,
       upTo30: upTo30 ?? this.upTo30,
       availableOnly: availableOnly ?? this.availableOnly,
       offersOnly: offersOnly ?? this.offersOnly,
@@ -33,35 +33,34 @@ class ProductFilter {
   }
 
   /// Unlike [copyWith], this can also clear the category.
-  ProductFilter withCategory(ProductCategory? value) {
+  ProductFilter withCategory(String? id) {
     return ProductFilter(
-      query: query,
-      category: value,
+      search: search,
+      categoryId: id,
       upTo30: upTo30,
       availableOnly: availableOnly,
       offersOnly: offersOnly,
     );
   }
 
-  List<Product> apply(List<Product> products) {
-    final text = _plain(query);
-    return products.where((p) {
-      if (category != null && p.category != category) return false;
-      if (upTo30 && p.price > 30) return false;
-      if (availableOnly && !p.isAvailable) return false;
-      if (offersOnly && !p.isOnOffer) return false;
-      return text.isEmpty || _plain(p.name).contains(text);
-    }).toList();
-  }
+  Map<String, String> toQuery() => {
+    if (search.isNotEmpty) 'search': search,
+    'category': ?categoryId,
+    if (upTo30) 'maxPrice': '30',
+    if (availableOnly) 'available': 'true',
+    if (offersOnly) 'onOffer': 'true',
+  };
 
-  /// Lower case without accents, so "cafe" finds "Café".
-  static String _plain(String value) {
-    const from = 'áéíóúüñ';
-    const to = 'aeiouun';
-    var result = value.trim().toLowerCase();
-    for (var i = 0; i < from.length; i++) {
-      result = result.replaceAll(from[i], to[i]);
-    }
-    return result;
-  }
+  @override
+  bool operator ==(Object other) =>
+      other is ProductFilter &&
+      other.search == search &&
+      other.categoryId == categoryId &&
+      other.upTo30 == upTo30 &&
+      other.availableOnly == availableOnly &&
+      other.offersOnly == offersOnly;
+
+  @override
+  int get hashCode =>
+      Object.hash(search, categoryId, upTo30, availableOnly, offersOnly);
 }

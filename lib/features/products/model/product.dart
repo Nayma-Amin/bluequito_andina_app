@@ -15,6 +15,33 @@ class Product {
     this.isFeatured = false,
   });
 
+  /// The API's `price` is the normal one. Here [price] is what they pay.
+  factory Product.fromJson(Map<String, dynamic> json) {
+    final normalPrice = (json['price'] as num).toDouble();
+    final offerPrice = (json['offerPrice'] as num?)?.toDouble();
+    final code = json['code'] as String;
+    return Product(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      code: code.isEmpty ? null : code,
+      presentation: json['presentation'] as String,
+      category: ProductCategory.fromJson(
+        json['category'] as Map<String, dynamic>,
+      ),
+      price: offerPrice ?? normalPrice,
+      oldPrice: offerPrice == null ? null : normalPrice,
+      images: (json['images'] as List).cast<String>(),
+      description: json['description'] as String,
+      stock: json['stock'] as int,
+      isFeatured: json['featured'] as bool,
+    );
+  }
+
+  static List<Product> listFromJson(dynamic json) => [
+    for (final item in json as List)
+      Product.fromJson(item as Map<String, dynamic>),
+  ];
+
   final String id;
   final String name;
 
@@ -36,7 +63,7 @@ class Product {
 
   final bool isFeatured;
 
-  String get image => images.first;
+  String? get image => images.firstOrNull;
 
   bool get isAvailable => stock > 0;
   bool get isOnOffer => oldPrice != null;

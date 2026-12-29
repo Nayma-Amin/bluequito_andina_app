@@ -19,7 +19,6 @@ final _sampleNotifications = [
     title: 'Oferta en Corazón Saludable',
     body: '20% menos',
     date: DateTime(2026, 12, 23),
-    productId: 'corazon-saludable',
   ),
   AppNotification.order(
     title: 'Preparamos tu pedido',

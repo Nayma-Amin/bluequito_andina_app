@@ -6,9 +6,6 @@ import 'package:bluequito_andina_app/features/notifications/presentation/provide
 import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
 import 'package:bluequito_andina_app/features/products/model/dummy_products.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
-import 'package:bluequito_andina_app/features/products/model/product_category.dart';
-import 'package:bluequito_andina_app/features/products/model/product_filter.dart';
-import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,7 +21,12 @@ void main() {
   );
   tearDown(() => container.dispose());
 
-  test('sample cart adds up products and delivery', () {
+  test('the cart starts empty and adds up products and delivery', () {
+    expect(container.read(cartProvider), isEmpty);
+    final cart = container.read(cartProvider.notifier);
+    for (final id in ['estres-ansiedad', 'set-cebolla-biotina', 'cafe-molido']) {
+      cart.add(_product(id));
+    }
     final items = container.read(cartProvider);
     expect(items.units, 3);
     expect(Formatters.price(items.subtotal), r'$77.99');
@@ -32,42 +34,28 @@ void main() {
   });
 
   test('adding a product already in the cart raises its quantity', () {
-    container.read(cartProvider.notifier).add(_product('estres-ansiedad'));
+    final cart = container.read(cartProvider.notifier);
+    cart.add(_product('estres-ansiedad'));
+    cart.add(_product('estres-ansiedad'), quantity: 2);
     final items = container.read(cartProvider);
-    expect(items.length, 3);
-    expect(items.units, 4);
+    expect(items.length, 1);
+    expect(items.units, 3);
   });
 
-  test('search ignores accents and works together with filters', () {
-    expect(const ProductFilter(query: 'cafe').apply(dummyProducts), [
-      _product('cafe-molido'),
-      _product('cafe-grano'),
-    ]);
-    expect(
-      const ProductFilter(
-        category: ProductCategory.bienestar,
-        query: 'biotina',
-      ).apply(dummyProducts),
-      [_product('set-cebolla-biotina')],
-    );
-    expect(const ProductFilter(offersOnly: true).apply(dummyProducts), [
-      _product('corazon-saludable'),
-    ]);
+  test('the cart never has more than the stock', () {
+    final cart = container.read(cartProvider.notifier);
+    final oil = _product('aceite-arbol-te');
+    expect(oil.stock, 5);
+    expect(cart.add(oil, quantity: 4), isTrue);
+    expect(cart.add(oil, quantity: 2), isFalse);
+    expect(container.read(cartProvider).units, 5);
   });
 
-  test('categories go from A to Z', () {
-    expect(
-      [for (final category in ProductCategory.values) category.label],
-      ['Aceites', 'Bienestar', 'Café', 'Hierbas', 'Vitaminas'],
-    );
-  });
-
-  test('every notification opens an existing order or product', () {
+  test('every order notification opens an existing order', () {
     for (final n in container.read(notificationsProvider)) {
-      final target = n.orderId != null
-          ? container.read(orderProvider(n.orderId!))
-          : container.read(productProvider(n.productId!));
-      expect(target, isNotNull, reason: n.title);
+      if (n.orderId case final id?) {
+        expect(container.read(orderProvider(id)), isNotNull, reason: n.title);
+      }
     }
   });
 

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
+import 'package:bluequito_andina_app/core/services/api_log.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -144,5 +145,14 @@ void main() {
       '${AppUrls.server}/uploads/a.png',
     );
     expect(AppUrls.fileUrl('https://x.com/a.png'), 'https://x.com/a.png');
+  });
+
+  test('the debug console never shows the login', () {
+    final text = readableAnswer(
+      utf8.encode('{"data":{"token":"secreto","user":{"name":"María"}}}'),
+    );
+    expect(text, isNot(contains('secreto')));
+    expect(text, contains('María'));
+    expect(readableAnswer(utf8.encode('<html>')), 'Not JSON: <html>');
   });
 }

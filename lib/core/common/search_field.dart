@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:bluequito_andina_app/core/common/app_icon.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
@@ -11,6 +12,7 @@ class SearchField extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.onTap,
+    this.maxLength,
   });
 
   final String hint;
@@ -19,6 +21,7 @@ class SearchField extends StatelessWidget {
 
   /// When set, the field only opens another screen.
   final VoidCallback? onTap;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +47,7 @@ class SearchField extends StatelessWidget {
               onChanged: onChanged,
               onTap: onTap,
               readOnly: onTap != null,
+              inputFormatters: [LengthLimitingTextInputFormatter(maxLength)],
               textInputAction: TextInputAction.search,
               style: AppTextStyles.bodyLarge,
               decoration: InputDecoration(

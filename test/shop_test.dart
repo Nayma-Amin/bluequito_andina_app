@@ -1,0 +1,174 @@
+import 'dart:convert';
+
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
+import 'package:bluequito_andina_app/core/services/network_caller.dart';
+import 'package:bluequito_andina_app/core/services/session_store.dart';
+import 'package:bluequito_andina_app/features/home/presentation/providers/home_provider.dart';
+import 'package:bluequito_andina_app/features/products/data/product_repository.dart';
+import 'package:bluequito_andina_app/features/products/model/product.dart';
+import 'package:bluequito_andina_app/features/products/model/product_filter.dart';
+import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+Map<String, dynamic> _product(int number, {double? offerPrice}) => {
+  'id': '$number',
+  'name': 'Producto $number',
+  'code': '',
+  'presentation': '60 cápsulas',
+  'category': {'id': 'c1', 'name': 'Vitaminas'},
+  'price': 35,
+  'offerPrice': offerPrice,
+  'stock': 4,
+  'images': <String>[],
+  'description': '',
+  'usage': '',
+  'ingredients': '',
+  'featured': true,
+};
+
+http.Response _answer(int status, Map<String, dynamic> body) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
+
+http.Response _ok(Object? data, {int? total}) => _answer(200, {
+  'success': true,
+  'data': data,
+  if (total != null) 'meta': {'total': total},
+});
+
+void main() {
+  ProviderContainer appWith(MockClientHandler answer) {
+    final container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        networkCallerProvider.overrideWithValue(
+          NetworkCaller(client: MockClient(answer), session: SessionStore()),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    return container;
+  }
+
+  test('an offer becomes the price, and the normal one the old price', () {
+    final normal = Product.fromJson(_product(1));
+    expect(normal.price, 35);
+    expect(normal.isOnOffer, isFalse);
+    expect(normal.code, isNull);
+    expect(normal.image, isNull);
+
+    final offer = Product.fromJson(_product(1, offerPrice: 28));
+    expect(offer.price, 28);
+    expect(offer.oldPrice, 35);
+    expect(offer.offerPercent, 20);
+  });
+
+  test('sends the search and all the filters to the API', () async {
+    late Uri sent;
+    final app = appWith((request) async {
+      sent = request.url;
+      return _ok([], total: 0);
+    });
+    await app
+        .read(productRepositoryProvider)
+        .search(
+          const ProductFilter(
+            search: 'té verde',
+            categoryId: 'c1',
+            upTo30: true,
+            availableOnly: true,
+            offersOnly: true,
+          ),
+          page: 2,
+        );
+    expect(sent.path, '/api/v1/products');
+    expect(sent.queryParameters, {
+      'channel': 'app',
+      'search': 'té verde',
+      'category': 'c1',
+      'maxPrice': '30',
+      'available': 'true',
+      'onOffer': 'true',
+      'page': '2',
+    });
+  });
+
+  test('loads the next page once, without repeating products', () async {
+    final pages = <String?>[];
+    final app = appWith((request) async {
+      final page = request.url.queryParameters['page'];
+      pages.add(page);
+      return page == '1'
+          ? _ok([for (var i = 1; i <= 20; i++) _product(i)], total: 22)
+          : _ok([for (var i = 20; i <= 22; i++) _product(i)], total: 22);
+    });
+    final provider = productListProvider(const ProductFilter());
+    final list = app.listen(provider, (_, _) {});
+    expect(list.read().isLoading, isTrue);
+    await pumpEventQueue();
+    expect(list.read().products.length, 20);
+    expect(list.read().total, 22);
+
+    final notifier = app.read(provider.notifier);
+    await Future.wait([notifier.loadMore(), notifier.loadMore()]);
+    await notifier.loadMore();
+    expect(pages, ['1', '2']);
+    expect(list.read().products.length, 22);
+    expect(list.read().hasMore, isFalse);
+  });
+
+  test('keeps the products when the next page fails', () async {
+    var isOffline = false;
+    final app = appWith((_) async {
+      if (isOffline) throw http.ClientException('off');
+      return _ok([_product(1)], total: 2);
+    });
+    final provider = productListProvider(const ProductFilter());
+    final list = app.listen(provider, (_, _) {});
+    await pumpEventQueue();
+    isOffline = true;
+    await app.read(provider.notifier).loadMore();
+    expect(list.read().products.length, 1);
+    expect(list.read().error, isA<ApiException>());
+  });
+
+  test('Home works with and without an active banner', () async {
+    final banner = <String, dynamic>{
+      'id': 'b1',
+      'title': 'Conoce el café',
+      'subtitle': '',
+      'product': _product(7),
+    };
+    var hasBanner = true;
+    final app = appWith(
+      (_) async => _ok({
+        'banner': hasBanner ? banner : null,
+        'featured': [_product(1)],
+      }),
+    );
+    final first = await app.read(homeProvider.future);
+    expect(first.banner?.product.id, '7');
+    expect(first.featured.single.name, 'Producto 1');
+
+    hasBanner = false;
+    app.invalidate(homeProvider);
+    expect((await app.read(homeProvider.future)).banner, isNull);
+  });
+
+  test('a hidden product answers NOT_FOUND', () async {
+    final app = appWith(
+      (_) async => _answer(404, {'success': false, 'code': 'NOT_FOUND'}),
+    );
+    await expectLater(
+      app.read(productRepositoryProvider).get('1'),
+      throwsA(
+        isA<ApiException>().having((e) => e.code, 'code', 'NOT_FOUND'),
+      ),
+    );
+  });
+}

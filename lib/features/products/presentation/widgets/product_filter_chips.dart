@@ -8,10 +8,12 @@ class ProductFilterChips extends StatelessWidget {
   const ProductFilterChips({
     super.key,
     required this.filter,
+    required this.categories,
     required this.onChanged,
   });
 
   final ProductFilter filter;
+  final List<ProductCategory> categories;
   final ValueChanged<ProductFilter> onChanged;
 
   @override
@@ -40,13 +42,13 @@ class ProductFilterChips extends StatelessWidget {
             onTap: () =>
                 onChanged(filter.copyWith(offersOnly: !filter.offersOnly)),
           ),
-          for (final category in ProductCategory.values)
+          for (final category in categories)
             _FilterChip(
-              label: category.label,
-              selected: filter.category == category,
+              label: category.name,
+              selected: filter.categoryId == category.id,
               onTap: () => onChanged(
                 filter.withCategory(
-                  filter.category == category ? null : category,
+                  filter.categoryId == category.id ? null : category.id,
                 ),
               ),
             ),

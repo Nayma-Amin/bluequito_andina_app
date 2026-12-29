@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
+import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/cover_curve.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/price_tag.dart';
@@ -11,21 +12,26 @@ import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/common/quantity_stepper.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
+import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
-import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
+import 'package:bluequito_andina_app/features/cart/presentation/providers/add_to_cart.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
 
 /// Screen 5. Product detail.
 class ProductDetailScreen extends ConsumerStatefulWidget {
-  const ProductDetailScreen({super.key, required this.productId});
+  const ProductDetailScreen({super.key, required this.productId, this.preview});
 
   final String productId;
+
+  /// What the list already knew, shown until the product is loaded.
+  final Product? preview;
 
   @override
   ConsumerState<ProductDetailScreen> createState() =>
@@ -36,34 +42,32 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
   int _photo = 0;
 
-  void _addToCart(Product product) {
-    ref.read(cartProvider.notifier).add(product, quantity: _quantity);
-    ToastManager.show('${product.name} está en tu carrito');
-  }
-
   @override
   Widget build(BuildContext context) {
-    final product = ref.watch(productProvider(widget.productId));
-    if (product == null) {
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              const CustomAppBar(title: 'Producto'),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'Este producto ya no está disponible.',
-                    style: AppTextStyles.bodyLarge,
-                  ),
-                ),
-              ),
-            ],
+    final provider = productProvider(widget.productId);
+    final state = ref.watch(provider);
+    if (state.hasError && !state.isLoading) {
+      return _WithoutProduct(
+        child: switch (state.error) {
+          ApiException(code: 'NOT_FOUND') => StatusMessage(
+            title: 'Este producto ya no está disponible',
+            message: 'Mira los demás productos de andina.',
+            actionLabel: 'Ver todos',
+            onAction: () => context.go(Routes.productList),
           ),
-        ),
+          final error => StatusMessage.error(
+            error!,
+            onRetry: () => ref.invalidate(provider),
+          ),
+        },
       );
     }
+    final product = state.value ?? widget.preview;
+    if (product == null) return const _WithoutProduct(child: _Loading());
 
+    final images = product.images.isEmpty ? [null] : product.images;
+    // The stock can be lower than when they chose the quantity
+    final quantity = math.min(_quantity, math.max(1, product.stock));
     final topInset = MediaQuery.paddingOf(context).top;
     final bottomInset = math.max(
       20.0,
@@ -103,7 +107,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           child: PageView(
                             onPageChanged: (i) => setState(() => _photo = i),
                             children: [
-                              for (final image in product.images)
+                              for (final image in images)
                                 Center(
                                   child: ProductImage(
                                     image,
@@ -148,7 +152,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         Text(product.name, style: AppTextStyles.headline),
                         const SizedBox(height: 4),
                         Text(
-                          '${product.category.label}, ${product.presentation}',
+                          '${product.category.name}, ${product.presentation}',
                           style: AppTextStyles.bodyMedium,
                         ),
                         const SizedBox(height: 14),
@@ -159,7 +163,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                             ),
                             if (product.isAvailable)
                               QuantityStepper(
-                                quantity: _quantity,
+                                quantity: quantity,
+                                max: product.stock,
                                 onChanged: (value) =>
                                     setState(() => _quantity = value),
                               ),
@@ -195,13 +200,55 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         ? 'Agregar al carrito'
                         : 'Agotado',
                     onTap: product.isAvailable
-                        ? () => _addToCart(product)
+                        ? () => addToCart(ref, product, quantity: quantity)
                         : null,
                   ),
                 ),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The page while there is nothing to show yet, or when it can't be shown.
+class _WithoutProduct extends StatelessWidget {
+  const _WithoutProduct({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const CustomAppBar(title: 'Producto'),
+            Expanded(child: child),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(22, 14, 22, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LoadingShape(height: 300),
+          SizedBox(height: 22),
+          LoadingShape(width: 220, height: 28, radius: 10),
+          SizedBox(height: 14),
+          LoadingShape(height: 90),
         ],
       ),
     );

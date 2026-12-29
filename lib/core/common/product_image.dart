@@ -1,26 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
-/// Product cut-out with a soft shadow on the ground.
+/// Photo of a product. Its space stays empty while it loads, or without one.
 class ProductImage extends StatelessWidget {
-  const ProductImage(this.path, {super.key, required this.height, this.angle = 0});
+  const ProductImage(this.path, {super.key, required this.height});
 
-  final String path;
+  final String? path;
   final double height;
-
-  /// Tilt in degrees.
-  final double angle;
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      path,
+    final path = this.path;
+    if (path == null) return SizedBox(height: height);
+    // TODO(orders): the sample orders still use photos inside the app.
+    if (path.startsWith('assets/')) {
+      return Image.asset(
+        path,
+        height: height,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
+      );
+    }
+    return Image.network(
+      AppUrls.fileUrl(path),
       height: height,
       fit: BoxFit.contain,
       filterQuality: FilterQuality.medium,
       excludeFromSemantics: true,
+      gaplessPlayback: true,
+      // Keeps in memory only the size that is shown
+      cacheHeight: (height * MediaQuery.devicePixelRatioOf(context)).round(),
+      frameBuilder: (_, child, frame, loadedAtOnce) => loadedAtOnce
+          ? child
+          : AnimatedOpacity(
+              opacity: frame == null ? 0 : 1,
+              duration: const Duration(milliseconds: 200),
+              child: child,
+            ),
+      errorBuilder: (_, _, _) => SizedBox(height: height),
     );
-    return Transform.rotate(angle: angle * 3.1415927 / 180, child: image);
   }
 }
 
@@ -34,7 +54,7 @@ class ProductThumb extends StatelessWidget {
     this.radius = 18,
   });
 
-  final String path;
+  final String? path;
   final double size;
   final double? height;
   final double radius;

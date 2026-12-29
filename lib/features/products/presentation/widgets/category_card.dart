@@ -10,14 +10,12 @@ class CategoryCard extends StatelessWidget {
   const CategoryCard({
     super.key,
     required this.category,
-    required this.count,
     required this.onTap,
   });
 
   static const double height = 94;
 
   final ProductCategory category;
-  final int count;
   final VoidCallback onTap;
 
   @override
@@ -42,7 +40,7 @@ class CategoryCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          category.label,
+                          category.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.title.copyWith(
@@ -51,7 +49,7 @@ class CategoryCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          Formatters.products(count),
+                          Formatters.products(category.productCount),
                           style: AppTextStyles.bodyMedium.copyWith(
                             color: Colors.white,
                           ),

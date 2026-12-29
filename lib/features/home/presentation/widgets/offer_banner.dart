@@ -5,15 +5,17 @@ import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+import 'package:bluequito_andina_app/features/home/model/home_content.dart';
 
-/// Offer of the week. The photo ends in the gold curve from the catalog.
-// TODO(api): text, picture and link come from the admin panel.
+/// The active banner of the panel. The photo ends in the gold curve from the
+/// catalog.
 class OfferBanner extends StatelessWidget {
-  const OfferBanner({super.key, required this.onTap});
+  const OfferBanner({super.key, required this.banner, required this.onTap});
 
+  final HomeBanner banner;
   final VoidCallback onTap;
 
-  static const double _height = 184;
+  static const double height = 184;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class OfferBanner extends StatelessWidget {
         child: ColoredBox(
           color: AppTheme.navy,
           child: SizedBox(
-            height: _height,
+            height: height,
             child: LayoutBuilder(
               builder: (context, constraints) {
                 // Where the round photo starts, from the left.
@@ -45,8 +47,8 @@ class OfferBanner extends StatelessWidget {
                       left: photoLeft + 20,
                       right: 12,
                       top: 14,
-                      child: const Center(
-                        child: ProductImage(AssetConst.heart, height: 156),
+                      child: Center(
+                        child: ProductImage(banner.product.image, height: 156),
                       ),
                     ),
                     Positioned(
@@ -54,7 +56,7 @@ class OfferBanner extends StatelessWidget {
                       top: 18,
                       bottom: 18,
                       width: photoLeft - 26,
-                      child: _text(),
+                      child: _text(photoLeft - 26),
                     ),
                   ],
                 );
@@ -71,12 +73,12 @@ class OfferBanner extends StatelessWidget {
       left: left,
       top: -70,
       width: 290,
-      height: _height + 140,
+      height: height + 140,
       child: ClipOval(child: child),
     );
   }
 
-  Widget _text() {
+  Widget _text(double width) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -84,19 +86,27 @@ class OfferBanner extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.topLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Oferta de la semana',
-                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  '20% menos\nen Corazón\nSaludable',
-                  style: AppTextStyles.section.copyWith(color: AppTheme.gold),
-                ),
-              ],
+            // Long texts use more lines, and then get smaller to fit
+            child: SizedBox(
+              width: width,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (banner.subtitle.isNotEmpty) ...[
+                    Text(
+                      banner.subtitle,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                  ],
+                  Text(
+                    banner.title,
+                    style: AppTextStyles.section.copyWith(color: AppTheme.gold),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,4 +1,5 @@
-/// A message in the notifications list. It opens an order or a product.
+/// A message in the notifications list. It opens an order, or the product of
+/// an offer when it has one.
 class AppNotification {
   const AppNotification.order({
     required this.title,
@@ -11,7 +12,7 @@ class AppNotification {
     required this.title,
     required this.body,
     required this.date,
-    required String this.productId,
+    this.productId,
   }) : orderId = null;
 
   final String title;

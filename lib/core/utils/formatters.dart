@@ -13,6 +13,9 @@ class Formatters {
   static String items(int count) =>
       count == 1 ? '1 artículo' : '$count artículos';
 
+  static String units(int count) =>
+      count == 1 ? '1 unidad' : '$count unidades';
+
   static String products(int count) =>
       count == 1 ? '1 producto' : '$count productos';
 }

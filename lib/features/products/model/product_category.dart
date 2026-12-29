@@ -1,18 +1,26 @@
-import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+/// A section of the store. The panel can add and rename them.
+class ProductCategory {
+  const ProductCategory({
+    required this.id,
+    required this.name,
+    this.productCount = 0,
+    this.image,
+  });
 
-/// Product sections, always from A to Z.
-enum ProductCategory {
-  aceites('Aceites', AssetConst.teaTreeOil),
-  bienestar('Bienestar', AssetConst.hairSet),
-  cafe('Café', AssetConst.groundCoffee),
-  hierbas('Hierbas', AssetConst.stress),
-  vitaminas('Vitaminas', AssetConst.superEnergy);
+  factory ProductCategory.fromJson(Map<String, dynamic> json) =>
+      ProductCategory(
+        id: json['id'] as String,
+        name: json['name'] as String,
+        productCount: json['productCount'] as int? ?? 0,
+        image: json['image'] as String?,
+      );
 
-  const ProductCategory(this.label, this.image);
+  final String id;
+  final String name;
 
-  final String label;
-  final String image;
+  /// Only the products that can be seen in the app.
+  final int productCount;
 
-  static ProductCategory? fromId(String? id) =>
-      ProductCategory.values.where((c) => c.name == id).firstOrNull;
+  /// Photo of its first product. Null when it has none.
+  final String? image;
 }

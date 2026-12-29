@@ -2,10 +2,13 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
 
-// TODO(api): replace with the products from the backend. Names, codes, sizes
-// and prices are from andina's 2026 catalog. The coffee is from
-// andina's message of December 28, 2026. Stock, the offer and the other
-// descriptions are samples.
+// TODO(orders): only for the sample orders. Remove it with them.
+const _oils = ProductCategory(id: 'aceites', name: 'Aceites');
+const _wellness = ProductCategory(id: 'bienestar', name: 'Bienestar');
+const _coffee = ProductCategory(id: 'cafe', name: 'Café');
+const _herbs = ProductCategory(id: 'hierbas', name: 'Hierbas');
+const _vitamins = ProductCategory(id: 'vitaminas', name: 'Vitaminas');
+
 const _pendingText =
     'Aquí verás los ingredientes, la presentación y el modo de uso.';
 
@@ -20,7 +23,7 @@ const List<Product> dummyProducts = [
     name: 'Estrés y Ansiedad',
     code: 'P032',
     presentation: '60 cápsulas',
-    category: ProductCategory.hierbas,
+    category: _herbs,
     price: 30,
     images: [AssetConst.stress],
     description: 'Suplemento natural en cápsulas. $_pendingText',
@@ -32,7 +35,7 @@ const List<Product> dummyProducts = [
     name: 'Corazón Saludable',
     code: 'P129',
     presentation: '90 cápsulas',
-    category: ProductCategory.vitaminas,
+    category: _vitamins,
     price: 28,
     oldPrice: 35,
     images: [AssetConst.heart],
@@ -45,7 +48,7 @@ const List<Product> dummyProducts = [
     name: 'Set Cebolla y Biotina',
     code: 'C501',
     presentation: 'Shampoo y tratamiento',
-    category: ProductCategory.bienestar,
+    category: _wellness,
     price: 35,
     images: [AssetConst.hairSet],
     description:
@@ -59,7 +62,7 @@ const List<Product> dummyProducts = [
     name: 'Ligamentos Fuertes',
     code: 'P139',
     presentation: '90 tabletas',
-    category: ProductCategory.bienestar,
+    category: _wellness,
     price: 30,
     images: [AssetConst.ligaments],
     description: 'Suplemento natural en tabletas. $_pendingText',
@@ -71,7 +74,7 @@ const List<Product> dummyProducts = [
     name: 'Super Energy',
     code: 'V159',
     presentation: '90 tabletas',
-    category: ProductCategory.vitaminas,
+    category: _vitamins,
     price: 35,
     images: [AssetConst.superEnergy],
     description: 'Complejo multivitamínico en tabletas. $_pendingText',
@@ -83,7 +86,7 @@ const List<Product> dummyProducts = [
     name: 'Triple Magnesio',
     code: 'V535',
     presentation: '120 cápsulas',
-    category: ProductCategory.vitaminas,
+    category: _vitamins,
     price: 30,
     images: [AssetConst.magnesium, AssetConst.magnesiumSide],
     description:
@@ -97,7 +100,7 @@ const List<Product> dummyProducts = [
     name: 'Diabetes',
     code: 'P101',
     presentation: '60 cápsulas',
-    category: ProductCategory.hierbas,
+    category: _herbs,
     price: 30,
     images: [AssetConst.diabetes],
     description: 'Suplemento natural en cápsulas. $_pendingText',
@@ -108,7 +111,7 @@ const List<Product> dummyProducts = [
     name: 'Prosta Sana',
     code: 'H158',
     presentation: '90 cápsulas',
-    category: ProductCategory.hierbas,
+    category: _herbs,
     price: 30,
     images: [AssetConst.prostaSana],
     description: 'Suplemento natural en cápsulas. $_pendingText',
@@ -119,7 +122,7 @@ const List<Product> dummyProducts = [
     name: 'Coral Calcium',
     code: 'V103',
     presentation: '60 cápsulas',
-    category: ProductCategory.vitaminas,
+    category: _vitamins,
     price: 30,
     images: [AssetConst.coralCalcium],
     description: 'Calcio de coral de 350 mg, en cápsulas. $_pendingText',
@@ -130,7 +133,7 @@ const List<Product> dummyProducts = [
     name: 'Aceite de Árbol de Té',
     code: 'O306',
     presentation: '1 oz',
-    category: ProductCategory.aceites,
+    category: _oils,
     price: 19,
     images: [AssetConst.teaTreeOil],
     description: 'Aceite puro y natural. $_pendingText',
@@ -141,7 +144,7 @@ const List<Product> dummyProducts = [
     name: 'Café Molido',
     code: 'AC250',
     presentation: '250 g, tostado medio',
-    category: ProductCategory.cafe,
+    category: _coffee,
     price: 12.99,
     images: [AssetConst.groundCoffee],
     description: _coffeeText,
@@ -152,7 +155,7 @@ const List<Product> dummyProducts = [
     name: 'Café en Grano',
     code: 'AC340',
     presentation: '340 g, tostado medio',
-    category: ProductCategory.cafe,
+    category: _coffee,
     price: 19.99,
     images: [AssetConst.wholeBeanCoffee],
     description: _coffeeText,

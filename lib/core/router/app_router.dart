@@ -11,7 +11,7 @@ import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/botto
 import 'package:bluequito_andina_app/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/screens/order_history_screen.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/screens/order_status_screen.dart';
-import 'package:bluequito_andina_app/features/products/model/product_category.dart';
+import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/categories_screen.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/product_detail_screen.dart';
 import 'package:bluequito_andina_app/features/products/presentation/screens/product_list_screen.dart';
@@ -54,8 +54,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '${Routes.product}/:id',
-        builder: (_, state) =>
-            ProductDetailScreen(productId: state.pathParameters['id']!),
+        builder: (_, state) => ProductDetailScreen(
+          productId: state.pathParameters['id']!,
+          preview: switch (state.extra) {
+            final Product product => product,
+            _ => null,
+          },
+        ),
       ),
       GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
       GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
@@ -93,9 +98,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: 'list',
                 builder: (_, state) => ProductListScreen(
                   key: ValueKey(state.uri.toString()),
-                  initialCategory: ProductCategory.fromId(
-                    state.uri.queryParameters['category'],
-                  ),
+                  initialCategoryId: state.uri.queryParameters['category'],
                 ),
               ),
             ],

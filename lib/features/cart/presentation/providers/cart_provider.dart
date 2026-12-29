@@ -1,31 +1,32 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
-import 'package:bluequito_andina_app/features/products/model/dummy_products.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 
-// TODO(api): sample cart, so every screen can be seen without adding products.
-List<CartItem> _sampleCart() {
-  CartItem item(String id, int quantity) => CartItem(
-    product: dummyProducts.firstWhere((p) => p.id == id),
-    quantity: quantity,
-  );
-  return [
-    item('estres-ansiedad', 1),
-    item('set-cebolla-biotina', 1),
-    item('cafe-molido', 1),
-  ];
-}
-
+// TODO(cart): keep it on the phone, or in the account after logging in.
 class CartNotifier extends StateNotifier<List<CartItem>> {
-  CartNotifier() : super(_sampleCart());
+  CartNotifier() : super(const []);
 
-  void add(Product product, {int quantity = 1}) {
-    final index = state.indexWhere((item) => item.product.id == product.id);
-    if (index < 0) {
-      state = [...state, CartItem(product: product, quantity: quantity)];
-    } else {
-      setQuantity(product.id, state[index].quantity + quantity);
+  /// Never adds more than the stock. Returns false when some didn't fit.
+  bool add(Product product, {int quantity = 1}) {
+    final before = state
+        .where((item) => item.product.id == product.id)
+        .firstOrNull;
+    final wanted = (before?.quantity ?? 0) + quantity;
+    final item = CartItem(
+      product: product,
+      quantity: math.min(wanted, product.stock),
+    );
+    if (before != null) {
+      state = [
+        for (final other in state)
+          if (other == before) item else other,
+      ];
+    } else if (item.quantity > 0) {
+      state = [...state, item];
     }
+    return item.quantity == wanted;
   }
 
   void setQuantity(String productId, int quantity) {

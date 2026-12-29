@@ -9,8 +9,12 @@ import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   AppUrls.checkServer();
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(const ProviderScope(retry: _neverByItself, child: MyApp()));
 }
+
+/// Riverpod repeats failed requests by itself. Here the customer decides, with
+/// "Intentar otra vez".
+Duration? _neverByItself(int count, Object error) => null;
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});

@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/models/api_response.dart';
+import 'package:bluequito_andina_app/core/services/api_log.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,8 @@ import 'package:http/http.dart' as http;
 
 /// Calls the andina API. Every failure is an [ApiException].
 ///
-/// Requests and answers aren't logged: they have passwords and the login.
+/// What is sent is never logged: it has passwords and the login. Answers are
+/// printed only while testing, by [logAnswer].
 class NetworkCaller {
   NetworkCaller({required this.client, required this.session});
 
@@ -53,6 +55,7 @@ class NetworkCaller {
     }
 
     final http.Response response;
+    final watch = Stopwatch()..start();
     try {
       response = await client
           .send(request)
@@ -65,6 +68,8 @@ class NetworkCaller {
     } on IOException catch (error) {
       throw _noConnection(error);
     }
+
+    logAnswer(request, response, watch.elapsed);
 
     try {
       return _read(response);

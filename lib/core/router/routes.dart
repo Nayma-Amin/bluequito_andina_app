@@ -26,6 +26,6 @@ class Routes {
 
   static String productDetail(String id) => '$product/$id';
   static String orderStatus(String id) => '$orders/$id';
-  static String categoryProducts(String category) =>
-      '$productList?category=$category';
+  static String categoryProducts(String categoryId) =>
+      '$productList?category=$categoryId';
 }

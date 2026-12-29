@@ -8,19 +8,13 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
-import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
+import 'package:bluequito_andina_app/features/cart/presentation/providers/add_to_cart.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 
 class ProductCard extends ConsumerWidget {
   const ProductCard({super.key, required this.product});
 
   final Product product;
-
-  void _addToCart(WidgetRef ref) {
-    ref.read(cartProvider.notifier).add(product);
-    ToastManager.show('${product.name} está en tu carrito');
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,7 +26,8 @@ class ProductCard extends ConsumerWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(Routes.productDetail(product.id)),
+        onTap: () =>
+            context.push(Routes.productDetail(product.id), extra: product),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
           child: Column(
@@ -76,7 +71,7 @@ class ProductCard extends ConsumerWidget {
                       size: 36,
                       iconSize: 17,
                       background: AppTheme.gold,
-                      onTap: () => _addToCart(ref),
+                      onTap: () => addToCart(ref, product),
                     )
                   else
                     const SizedBox(height: 36),

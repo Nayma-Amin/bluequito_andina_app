@@ -66,6 +66,7 @@ class CartItemTile extends StatelessWidget {
                   children: [
                     QuantityStepper(
                       quantity: item.quantity,
+                      max: product.stock,
                       compact: true,
                       onChanged: onQuantity,
                     ),

@@ -6,6 +6,7 @@ import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/models/api_response.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 
@@ -57,12 +58,12 @@ class NetworkCaller {
           .send(request)
           .then(http.Response.fromStream)
           .timeout(_timeout);
-    } on TimeoutException {
-      throw const ApiException(ApiException.noConnection);
-    } on http.ClientException {
-      throw const ApiException(ApiException.noConnection);
-    } on IOException {
-      throw const ApiException(ApiException.noConnection);
+    } on TimeoutException catch (error) {
+      throw _noConnection(error);
+    } on http.ClientException catch (error) {
+      throw _noConnection(error);
+    } on IOException catch (error) {
+      throw _noConnection(error);
     }
 
     try {
@@ -74,6 +75,14 @@ class NetworkCaller {
       }
       rethrow;
     }
+  }
+
+  /// Says why in the debug console. Never the body or the login.
+  ApiException _noConnection(Object error) {
+    if (kDebugMode) {
+      debugPrint('Can\'t reach the API at ${AppUrls.server}: $error');
+    }
+    return const ApiException(ApiException.noConnection);
   }
 
   ApiResponse _read(http.Response response) {

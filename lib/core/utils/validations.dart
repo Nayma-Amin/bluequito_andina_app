@@ -17,6 +17,10 @@ class Validation {
       ? null
       : 'Escribe un correo electrónico válido';
 
+  static String? validateCode(String value) => value.length == 6
+      ? null
+      : 'Escribe los 6 números del código';
+
   static String? validatePassword(String value) => value.length < 8
       ? 'La contraseña debe tener al menos 8 caracteres'
       : null;

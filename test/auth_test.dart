@@ -5,6 +5,7 @@ import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
 import 'package:bluequito_andina_app/core/utils/validations.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
+import 'package:bluequito_andina_app/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,6 +170,49 @@ void main() {
     expect(await savedLogin(), isNull);
   });
 
+  test('asks for a code and saves the new password', () async {
+    final sent = <String, dynamic>{};
+    final app = appWith((request) async {
+      sent[request.url.path] = jsonDecode(request.body);
+      return _ok(null);
+    });
+    final repository = app.read(authRepositoryProvider);
+    await repository.requestCode('maria@ejemplo.com');
+    await repository.resetPassword(
+      email: 'maria@ejemplo.com',
+      code: '012345',
+      password: 'unaclave2',
+    );
+    expect(sent, {
+      '/api/v1/auth/forgot-password': {'email': 'maria@ejemplo.com'},
+      '/api/v1/auth/reset-password': {
+        'email': 'maria@ejemplo.com',
+        'code': '012345',
+        'password': 'unaclave2',
+      },
+    });
+  });
+
+  test('a wrong code asks for another one', () async {
+    final app = appWith((_) async => _error(400, 'CODE_INVALID'));
+    await expectLater(
+      app
+          .read(authRepositoryProvider)
+          .resetPassword(
+            email: 'maria@ejemplo.com',
+            code: '000000',
+            password: 'unaclave2',
+          ),
+      throwsA(
+        isA<ApiException>().having(
+          (e) => e.message,
+          'message',
+          'El código no es válido. Pide otro.',
+        ),
+      ),
+    );
+  });
+
   test('the registration fields are checked', () {
     expect(Validation.validateName(' M '), isNotNull);
     expect(Validation.validateName('María'), isNull);
@@ -177,6 +221,8 @@ void main() {
     expect(Validation.validatePhone('+593 99 000 0000'), isNull);
     expect(Validation.validateEmail('maria@ejemplo'), isNotNull);
     expect(Validation.validateEmail(' maria@ejemplo.com '), isNull);
+    expect(Validation.validateCode('01234'), isNotNull);
+    expect(Validation.validateCode('012345'), isNull);
     expect(Validation.validatePassword('1234567'), isNotNull);
     expect(Validation.validatePassword('12345678'), isNull);
   });

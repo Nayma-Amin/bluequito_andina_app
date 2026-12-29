@@ -37,6 +37,20 @@ class AuthRepository {
     );
   }
 
+  /// Emails a 6-digit code. The answer is the same without an account.
+  Future<void> requestCode(String email) =>
+      _api.postRequest('/auth/forgot-password', body: {'email': email});
+
+  /// Saves the new password and ends every earlier login.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) => _api.postRequest(
+    '/auth/reset-password',
+    body: {'email': email, 'code': code, 'password': password},
+  );
+
   Future<AppUser> me() async {
     final response = await _api.getRequest('/me');
     return AppUser.fromJson(response.data as Map<String, dynamic>);

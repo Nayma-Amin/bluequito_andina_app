@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,6 +38,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _phoneCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
+  final _scrollCtrl = ScrollController();
   late bool _isRegister = widget.startOnRegister;
 
   /// What is wrong with each field, by its name in the API.
@@ -74,7 +76,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       _emailTaken = false;
       _isSending = errors.isEmpty;
     });
-    if (errors.isNotEmpty) return;
+    if (errors.isNotEmpty) {
+      _showFirstField();
+      return;
+    }
 
     final auth = ref.read(authProvider.notifier);
     final email = _emailCtrl.text.trim();
@@ -100,10 +105,20 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     _continue();
   }
 
+  /// The messages are under the fields, which can be scrolled out of view.
+  void _showFirstField() {
+    _scrollCtrl.animateTo(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
+  }
+
   void _showError(ApiException error) {
     const fields = {'name', 'phone', 'email', 'password'};
     if (error.field case final field? when fields.contains(field)) {
       _errors = {field: error.message};
+      _showFirstField();
     } else {
       _formError = error.message;
     }
@@ -142,56 +157,118 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     _phoneCtrl.dispose();
     _emailCtrl.dispose();
     _passwordCtrl.dispose();
+    _scrollCtrl.dispose();
     super.dispose();
   }
 
+  /// Below this height there is no room to keep the photo still.
+  static const _shortScreen = 600.0;
+
   @override
   Widget build(BuildContext context) {
-    final photoHeight = math.max(
-      MediaQuery.paddingOf(context).top + 190,
-      MediaQuery.sizeOf(context).height * .35,
-    );
+    final isShort = MediaQuery.sizeOf(context).height < _shortScreen;
+    final header = _buildHeader(shrinks: !isShort);
+    final form = AbsorbPointer(absorbing: _isSending, child: _buildForm());
 
     return Scaffold(
       backgroundColor: AppTheme.navy,
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Stack(
+      body: isShort
+          ? SingleChildScrollView(
+              controller: _scrollCtrl,
+              physics: const ClampingScrollPhysics(),
+              child: Column(children: [header, form]),
+            )
+          : Column(
               children: [
-                CoverPhoto(
-                  curve: CoverCurve(
-                    edge: photoHeight - 86,
-                    lowest: photoHeight,
+                header,
+                Expanded(
+                  child: SingleChildScrollView(
+                    controller: _scrollCtrl,
+                    physics: const ClampingScrollPhysics(),
+                    child: form,
                   ),
-                  thickness: 20,
-                  alignment: const Alignment(0, -.9),
                 ),
-                const Positioned(
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  child: Center(child: LogoRibbon(width: 104)),
-                ),
-                if (widget.next != null)
-                  Positioned(
-                    left: 18,
-                    top: MediaQuery.paddingOf(context).top + 6,
-                    child: RoundIconButton(
-                      icon: AssetConst.back,
-                      label: 'Volver',
-                      background: Colors.white,
-                      onTap: () => goBack(context),
-                    ),
-                  ),
               ],
             ),
-            AbsorbPointer(absorbing: _isSending, child: _buildForm()),
+    );
+  }
+
+  /// Photo, logo, slogan and tabs. They stay still while the form scrolls, so
+  /// the logo never goes under the camera.
+  Widget _buildHeader({required bool shrinks}) {
+    final topInset = MediaQuery.paddingOf(context).top;
+    // From 0, without the keyboard, to 1 when it is open. The photo gets
+    // smaller then, to leave room for the fields.
+    final keyboard = shrinks
+        ? (MediaQuery.viewInsetsOf(context).bottom / 250).clamp(0.0, 1.0)
+        : 0.0;
+    final fullHeight = math.max(
+      topInset + 190,
+      MediaQuery.sizeOf(context).height * .35,
+    );
+    final photoHeight = lerpDouble(fullHeight, topInset + 116, keyboard)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Stack(
+          children: [
+            CoverPhoto(
+              curve: CoverCurve(
+                edge: photoHeight - lerpDouble(86, 48, keyboard)!,
+                lowest: photoHeight,
+              ),
+              thickness: 20,
+              alignment: const Alignment(0, -.9),
+            ),
+            const Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              child: Center(child: LogoRibbon(width: 104)),
+            ),
+            if (widget.next != null)
+              Positioned(
+                left: 18,
+                top: topInset + 6,
+                child: RoundIconButton(
+                  icon: AssetConst.back,
+                  label: 'Volver',
+                  background: Colors.white,
+                  onTap: () => goBack(context),
+                ),
+              ),
           ],
         ),
-      ),
+        const SizedBox(height: 14),
+        ClipRect(
+          child: Align(
+            heightFactor: 1 - keyboard,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Líder en productos naturales',
+                  style: AppTextStyles.title.copyWith(color: AppTheme.gold),
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: AbsorbPointer(
+            absorbing: _isSending,
+            child: AuthTabSwitch(
+              isRegister: _isRegister,
+              onChanged: (value) => _showTab(register: value),
+            ),
+          ),
+        ),
+        // Fields disappear here, before they touch the tabs.
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -199,7 +276,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     return Padding(
       padding: EdgeInsets.fromLTRB(
         24,
-        14,
+        4,
         24,
         math.max(24, MediaQuery.paddingOf(context).bottom + 10),
       ),
@@ -207,19 +284,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                'Líder en productos naturales',
-                style: AppTextStyles.title.copyWith(color: AppTheme.gold),
-              ),
-            ),
-            const SizedBox(height: 18),
-            AuthTabSwitch(
-              isRegister: _isRegister,
-              onChanged: (value) => _showTab(register: value),
-            ),
-            const SizedBox(height: 16),
             if (_isRegister) ...[
               AuthTextField(
                 key: const ValueKey('name'),

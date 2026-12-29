@@ -60,7 +60,7 @@ class OrderCard extends StatelessWidget {
                           style: AppTextStyles.bodySmall,
                         ),
                         Text(
-                          Formatters.price(order.items.total),
+                          Formatters.price(order.total),
                           style: AppTextStyles.labelLarge,
                         ),
                       ],

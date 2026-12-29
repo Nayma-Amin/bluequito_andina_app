@@ -26,11 +26,17 @@ class NetworkCaller {
   Future<ApiResponse> getRequest(String path, {Map<String, String>? query}) =>
       _send('GET', path, query: query);
 
-  Future<ApiResponse> postRequest(String path, {Map<String, dynamic>? body}) =>
-      _send('POST', path, body: body);
+  Future<ApiResponse> postRequest(
+    String path, {
+    Map<String, String>? query,
+    Map<String, dynamic>? body,
+  }) => _send('POST', path, query: query, body: body);
 
-  Future<ApiResponse> putRequest(String path, {Map<String, dynamic>? body}) =>
-      _send('PUT', path, body: body);
+  Future<ApiResponse> putRequest(
+    String path, {
+    Map<String, String>? query,
+    Map<String, dynamic>? body,
+  }) => _send('PUT', path, query: query, body: body);
 
   Future<ApiResponse> patchRequest(String path, {Map<String, dynamic>? body}) =>
       _send('PATCH', path, body: body);

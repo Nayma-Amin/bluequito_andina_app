@@ -1,5 +1,6 @@
 class AppUser {
   const AppUser({
+    required this.id,
     required this.name,
     required this.email,
     this.phone = '',
@@ -10,6 +11,7 @@ class AppUser {
   });
 
   factory AppUser.fromJson(Map<String, dynamic> json) => AppUser(
+    id: json['id'] as String,
     name: json['name'] as String,
     email: json['email'] as String,
     phone: json['phone'] as String? ?? '',
@@ -19,6 +21,7 @@ class AppUser {
     offerAlerts: json['notifyOffers'] as bool? ?? false,
   );
 
+  final String id;
   final String name;
   final String email;
   final String phone;
@@ -50,6 +53,7 @@ class AppUser {
     bool? offerAlerts,
   }) {
     return AppUser(
+      id: id,
       name: name ?? this.name,
       email: email ?? this.email,
       phone: phone ?? this.phone,

@@ -39,6 +39,7 @@ class AssetConst {
   static const chat = "$_icon/chat.svg";
   static const pin = "$_icon/pin.svg";
   static const check = "$_icon/check.svg";
+  static const close = "$_icon/close.svg";
   static const plus = "$_icon/plus.svg";
   static const minus = "$_icon/minus.svg";
   static const trash = "$_icon/trash.svg";

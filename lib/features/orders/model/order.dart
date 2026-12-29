@@ -26,6 +26,7 @@ class Order {
     required this.statusDates,
     required this.status,
     required this.items,
+    required this.deliveryCost,
     required this.address,
     this.cancelledOn,
   });
@@ -36,10 +37,13 @@ class Order {
   final List<DateTime> statusDates;
   final OrderStatus status;
   final List<CartItem> items;
+  final double deliveryCost;
   final String address;
 
   /// Set when andina cancels the order. [status] stays at its last step.
   final DateTime? cancelledOn;
+
+  double get total => items.subtotal + deliveryCost;
 
   bool get isCancelled => cancelledOn != null;
 

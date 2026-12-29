@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
-import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/nav_bar/model/nav_bar_item.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/widgets/nav_bar_item_widget.dart';
@@ -60,7 +59,9 @@ class BottomNavBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cartUnits = ref.watch(cartProvider).units;
+    final cartUnits = ref.watch(
+      cartProvider.select((cart) => cart.value?.units ?? 0),
+    );
     final bottomPadding = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(

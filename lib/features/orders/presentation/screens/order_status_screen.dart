@@ -9,7 +9,6 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
@@ -144,7 +143,7 @@ class _OrderSummary extends ConsumerWidget {
                     style: AppTextStyles.bodySmall,
                   ),
                   Text(
-                    Formatters.price(order.items.total),
+                    Formatters.price(order.total),
                     style: AppTextStyles.labelLarge.copyWith(fontSize: 19),
                   ),
                 ],

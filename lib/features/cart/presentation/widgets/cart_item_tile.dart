@@ -14,11 +14,15 @@ class CartItemTile extends StatelessWidget {
     required this.item,
     required this.onQuantity,
     required this.onRemove,
+    this.isCompact = false,
   });
 
   final CartItem item;
   final ValueChanged<int> onQuantity;
   final VoidCallback onRemove;
+
+  /// A smaller photo, for a narrow space.
+  final bool isCompact;
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +35,10 @@ class CartItemTile extends StatelessWidget {
         children: [
           ProductThumb(
             path: product.image,
-            size: 102,
-            height: 116,
+            size: isCompact ? 74 : 102,
+            height: isCompact ? 86 : 116,
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: isCompact ? 10 : 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,32 +65,44 @@ class CartItemTile extends StatelessWidget {
                   ],
                 ),
                 Text(product.presentation, style: AppTextStyles.bodySmall),
-                const SizedBox(height: 6),
-                Row(
-                  children: [
-                    QuantityStepper(
-                      quantity: item.quantity,
-                      max: product.stock,
-                      compact: true,
-                      onChanged: onQuantity,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: PriceText(
-                            price: item.total,
-                            oldPrice: oldPrice == null
-                                ? null
-                                : oldPrice * item.quantity,
+                if (item.isAvailable) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      QuantityStepper(
+                        quantity: item.quantity,
+                        max: product.stock,
+                        compact: true,
+                        onChanged: onQuantity,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: PriceText(
+                              price: item.total,
+                              oldPrice: oldPrice == null
+                                  ? null
+                                  : oldPrice * item.quantity,
+                            ),
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ],
+                for (final notice in item.notices)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      notice,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppTheme.danger,
+                      ),
                     ),
-                  ],
-                ),
+                  ),
               ],
             ),
           ),

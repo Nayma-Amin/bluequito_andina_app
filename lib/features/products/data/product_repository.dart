@@ -29,6 +29,21 @@ class ProductRepository {
     return Product.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// In any order, and without the hidden ones.
+  Future<List<Product>> byIds(List<String> ids) async {
+    // As many as the API gives on each page
+    const pageSize = 20;
+    final products = <Product>[];
+    for (var start = 0; start < ids.length; start += pageSize) {
+      final response = await _api.getRequest(
+        '/products',
+        query: {..._channel, 'ids': ids.skip(start).take(pageSize).join(',')},
+      );
+      products.addAll(Product.listFromJson(response.data));
+    }
+    return products;
+  }
+
   Future<List<ProductCategory>> categories() async {
     final response = await _api.getRequest('/categories', query: _channel);
     return [

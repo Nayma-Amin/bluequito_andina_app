@@ -20,6 +20,7 @@ import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/add_to_cart.dart';
+import 'package:bluequito_andina_app/features/cart/presentation/widgets/cart_panel.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
 import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
@@ -41,6 +42,13 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   int _quantity = 1;
   int _photo = 0;
+  bool _isAdding = false;
+
+  Future<void> _add(Product product, int quantity) async {
+    setState(() => _isAdding = true);
+    await addAndShowCart(context, ref, product, quantity: quantity);
+    if (mounted) setState(() => _isAdding = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +142,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                 icon: AssetConst.navCart,
                                 label: 'Ver carrito',
                                 background: Colors.white,
-                                onTap: () => context.push(Routes.cart),
+                                onTap: () => showCartPanel(context, ref),
                               ),
                             ],
                           ),
@@ -204,8 +212,9 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         ? 'Agregar al carrito'
                         : 'Agotado',
                     onTap: product.isAvailable
-                        ? () => addToCart(ref, product, quantity: quantity)
+                        ? () => _add(product, quantity)
                         : null,
+                    isLoading: _isAdding,
                   ),
                 ),
               ],

@@ -9,6 +9,7 @@ CartItem _item(String id, int quantity) => CartItem(
 );
 
 const _sampleAddress = 'Av. Ejemplo 123, Quito, Pichincha';
+const _sampleDelivery = 3.5;
 
 // TODO(api): sample orders. Replace with the customer's orders.
 List<Order> _sampleOrders() => [
@@ -21,6 +22,7 @@ List<Order> _sampleOrders() => [
     ],
     status: OrderStatus.onTheWay,
     address: _sampleAddress,
+    deliveryCost: _sampleDelivery,
     items: [
       _item('estres-ansiedad', 1),
       _item('set-cebolla-biotina', 1),
@@ -37,6 +39,7 @@ List<Order> _sampleOrders() => [
     ],
     status: OrderStatus.delivered,
     address: _sampleAddress,
+    deliveryCost: _sampleDelivery,
     items: [_item('ligamentos-fuertes', 1), _item('prosta-sana', 1)],
   ),
   Order(
@@ -45,6 +48,7 @@ List<Order> _sampleOrders() => [
     status: OrderStatus.received,
     cancelledOn: DateTime(2026, 11, 27),
     address: _sampleAddress,
+    deliveryCost: _sampleDelivery,
     items: [_item('triple-magnesio', 1)],
   ),
   Order(
@@ -57,6 +61,7 @@ List<Order> _sampleOrders() => [
     ],
     status: OrderStatus.delivered,
     address: _sampleAddress,
+    deliveryCost: _sampleDelivery,
     items: [_item('diabetes', 1)],
   ),
 ];

@@ -24,10 +24,16 @@ class ProfileScreen extends ConsumerWidget {
 
   static const _avatarSize = 96.0;
 
-  // TODO(profile): delete the account in the backend. For now it only logs out.
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
-    final confirmed = await confirmDeleteAccount(context);
-    if (confirmed && context.mounted) _logout(context, ref);
+    final cartStore = ref.read(cartStoreProvider);
+    final isDeleted = await showDeleteAccountSheet(
+      context,
+      onDelete: ref.read(authProvider.notifier).deleteAccount,
+    );
+    if (!isDeleted) return;
+    cartStore.write(const SavedCart());
+    if (context.mounted) context.go(Routes.welcome);
+    ToastManager.show('Eliminamos tu cuenta');
   }
 
   void _logout(BuildContext context, WidgetRef ref) {

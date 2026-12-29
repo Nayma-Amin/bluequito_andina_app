@@ -250,6 +250,31 @@ void main() {
     });
   });
 
+  test('deleting the account logs them out, only when it worked', () async {
+    var isOffline = true;
+    late http.Request sent;
+    final app = appWith((request) async {
+      if (request.url.path.endsWith('/login')) {
+        return _ok({'token': 'abc', 'user': _user});
+      }
+      if (isOffline) throw http.ClientException('off');
+      sent = request;
+      return _ok(null);
+    });
+    await logIn(app);
+    final auth = app.read(authProvider.notifier);
+    await expectLater(auth.deleteAccount(), throwsA(isA<ApiException>()));
+    expect(app.read(isGuestProvider), isFalse);
+    expect(await savedLogin(), 'abc');
+
+    isOffline = false;
+    await auth.deleteAccount();
+    expect(sent.method, 'DELETE');
+    expect(sent.url.path, '/api/v1/me');
+    expect(app.read(isGuestProvider), isTrue);
+    expect(await savedLogin(), isNull);
+  });
+
   test('asks for a code and saves the new password', () async {
     final sent = <String, dynamic>{};
     final app = appWith((request) async {

@@ -62,6 +62,9 @@ class AuthRepository {
     return AppUser.fromJson(response.data as Map<String, dynamic>);
   }
 
+  /// Deletes the account for good.
+  Future<void> deleteMe() => _api.deleteRequest('/me');
+
   /// Without internet the phone still forgets the login, and the session in
   /// the backend ends later on its own date.
   Future<void> logout() async {

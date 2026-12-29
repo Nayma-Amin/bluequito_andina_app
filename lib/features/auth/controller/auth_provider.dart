@@ -68,6 +68,12 @@ class AuthNotifier extends StateNotifier<AppUser?> {
     await ended;
   }
 
+  /// Throws an [ApiException] when it wasn't deleted, and they stay logged in.
+  Future<void> deleteAccount() async {
+    await _repository.deleteMe();
+    await _session.clear();
+  }
+
   /// Throws an [ApiException] when it wasn't saved, and nothing changes.
   Future<void> updateDetails({
     required String name,

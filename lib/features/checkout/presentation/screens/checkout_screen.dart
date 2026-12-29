@@ -24,8 +24,6 @@ import 'package:bluequito_andina_app/features/checkout/presentation/providers/ch
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/address_card.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/card_fields.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/payment_card.dart';
-import 'package:bluequito_andina_app/features/orders/model/order.dart';
-import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 
 /// Screen 7. Checkout.
@@ -85,17 +83,14 @@ class _PaymentState extends ConsumerState<_Payment> {
   Future<void> _pay() async {
     if (_isPaying) return;
     FocusScope.of(context).unfocus();
-    final user = widget.user;
-    if (!user.hasAddress) {
+    if (!widget.user.hasAddress) {
       showAddressSheet(context, ref);
       return;
     }
     final card = _cardKey.currentState?.check();
     if (card == null) return;
 
-    final cart = widget.cart;
     final cartNotifier = ref.read(cartProvider.notifier);
-    final paidOrders = ref.read(paidOrdersProvider.notifier);
     final checkout = ref.read(checkoutProvider);
     setState(() {
       _isPaying = true;
@@ -104,7 +99,7 @@ class _PaymentState extends ConsumerState<_Payment> {
     final int number;
     try {
       number = await checkout.pay(
-        total: cart.total,
+        total: widget.cart.total,
         approved: card == TestCard.approved,
       );
     } on NotPaidException catch (error) {
@@ -115,17 +110,6 @@ class _PaymentState extends ConsumerState<_Payment> {
       return;
     }
 
-    paidOrders.state = [
-      Order(
-        id: '$number',
-        statusDates: [DateTime.now()],
-        status: OrderStatus.received,
-        items: cart.items,
-        deliveryCost: cart.deliveryCost,
-        address: '${user.street}, ${user.city}',
-      ),
-      ...paidOrders.state,
-    ];
     if (mounted) {
       context.go(Routes.orderStatus('$number'));
     } else {

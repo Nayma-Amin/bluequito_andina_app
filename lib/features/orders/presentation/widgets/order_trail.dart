@@ -112,7 +112,7 @@ class OrderTrail extends StatelessWidget {
     final labelWidth = width / 4 - 2;
     // Slightly smaller on narrow phones, so the four labels fit side by side.
     final fontSize = 12.5 * math.min(1, width / 390);
-    final date = order.dateOf(step);
+    final date = order.dates[step];
     final detail = date != null
         ? Formatters.shortDate(date)
         : step.index == order.status.index + 1

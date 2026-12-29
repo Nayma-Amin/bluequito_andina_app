@@ -1,84 +1,87 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
-import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
+import 'package:bluequito_andina_app/features/orders/data/order_repository.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
-import 'package:bluequito_andina_app/features/products/model/dummy_products.dart';
 
-CartItem _item(String id, int quantity) => CartItem(
-  product: dummyProducts.firstWhere((p) => p.id == id),
-  quantity: quantity,
-);
+/// The customer's orders loaded so far, newest first.
+class OrdersNotifier extends StateNotifier<AsyncValue<List<Order>>> {
+  OrdersNotifier(this._repository) : super(const AsyncLoading()) {
+    refresh();
+  }
 
-const _sampleAddress = 'Av. Ejemplo 123, Quito, Pichincha';
-const _sampleDelivery = 3.5;
+  final OrderRepository _repository;
 
-// TODO(api): sample orders. Replace with the customer's orders.
-List<Order> _sampleOrders() => [
-  Order(
-    id: '1042',
-    statusDates: [
-      DateTime(2026, 12, 22),
-      DateTime(2026, 12, 23),
-      DateTime(2026, 12, 24),
-    ],
-    status: OrderStatus.onTheWay,
-    address: _sampleAddress,
-    deliveryCost: _sampleDelivery,
-    items: [
-      _item('estres-ansiedad', 1),
-      _item('set-cebolla-biotina', 1),
-      _item('cafe-molido', 1),
-    ],
-  ),
-  Order(
-    id: '1027',
-    statusDates: [
-      DateTime(2026, 12, 3),
-      DateTime(2026, 12, 4),
-      DateTime(2026, 12, 5),
-      DateTime(2026, 12, 6),
-    ],
-    status: OrderStatus.delivered,
-    address: _sampleAddress,
-    deliveryCost: _sampleDelivery,
-    items: [_item('ligamentos-fuertes', 1), _item('prosta-sana', 1)],
-  ),
-  Order(
-    id: '1020',
-    statusDates: [DateTime(2026, 11, 26)],
-    status: OrderStatus.received,
-    cancelledOn: DateTime(2026, 11, 27),
-    cancelReason: 'Cancelamos el pedido como nos pediste por WhatsApp.',
-    address: _sampleAddress,
-    deliveryCost: _sampleDelivery,
-    items: [_item('triple-magnesio', 1)],
-  ),
-  Order(
-    id: '1015',
-    statusDates: [
-      DateTime(2026, 11, 18),
-      DateTime(2026, 11, 19),
-      DateTime(2026, 11, 20),
-      DateTime(2026, 11, 21),
-    ],
-    status: OrderStatus.delivered,
-    address: _sampleAddress,
-    deliveryCost: _sampleDelivery,
-    items: [_item('diabetes', 1)],
-  ),
-];
+  /// The last request. An answer to an earlier one is ignored.
+  int _request = 0;
+  bool _hasMore = false;
+  bool _isLoadingMore = false;
 
-// TODO(api): the orders just paid, until the real ones come from the backend.
-final paidOrdersProvider = StateProvider<List<Order>>((ref) {
-  ref.watch(authProvider.select((user) => user?.id));
-  return const [];
-});
+  /// Starts again with the newest. When it fails, the earlier ones stay.
+  Future<void> refresh() async {
+    final request = ++_request;
+    _isLoadingMore = false;
+    try {
+      final page = await _repository.list();
+      if (!mounted || request != _request) return;
+      _hasMore = page.orders.length < page.total;
+      state = AsyncData(page.orders);
+    } catch (error, stack) {
+      if (!mounted || request != _request || state.hasValue) return;
+      state = AsyncError(error, stack);
+    }
+  }
 
-final ordersProvider = Provider<List<Order>>(
-  (ref) => [...ref.watch(paidOrdersProvider), ..._sampleOrders()],
-);
+  void retry() {
+    state = const AsyncLoading();
+    refresh();
+  }
 
-final orderProvider = Provider.family<Order?, String>(
-  (ref, id) => ref.watch(ordersProvider).where((o) => o.id == id).firstOrNull,
+  /// Puts the newest details of one order in the list.
+  void update(Order order) {
+    final orders = state.value;
+    if (orders == null) return;
+    state = AsyncData([
+      for (final other in orders)
+        if (other.number == order.number) order else other,
+    ]);
+  }
+
+  Future<void> loadMore() async {
+    final before = state.value;
+    if (before == null || !_hasMore || _isLoadingMore) return;
+    _isLoadingMore = true;
+    final request = _request;
+    try {
+      final page = await _repository.list(
+        page: before.length ~/ OrderRepository.pageSize + 1,
+      );
+      if (!mounted || request != _request) return;
+      // A new order meanwhile moves the others one place
+      final known = {for (final order in before) order.number};
+      final orders = [
+        ...before,
+        for (final order in page.orders)
+          if (!known.contains(order.number)) order,
+      ];
+      _hasMore = orders.length > before.length && orders.length < page.total;
+      state = AsyncData(orders);
+    } catch (_) {
+      // Pulling down loads them again
+      if (request == _request) _hasMore = false;
+    } finally {
+      if (request == _request) _isLoadingMore = false;
+    }
+  }
+}
+
+/// Starts again when somebody logs in or out.
+final ordersProvider =
+    StateNotifierProvider<OrdersNotifier, AsyncValue<List<Order>>>((ref) {
+      ref.watch(authProvider.select((user) => user?.id));
+      return OrdersNotifier(ref.watch(orderRepositoryProvider));
+    });
+
+final orderProvider = FutureProvider.autoDispose.family<Order, String>(
+  (ref, number) => ref.watch(orderRepositoryProvider).get(number),
 );

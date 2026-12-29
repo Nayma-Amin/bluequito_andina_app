@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/app_icon.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
+import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
+import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
+import 'package:bluequito_andina_app/core/models/api_exception.dart';
+import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
+import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
@@ -18,90 +24,145 @@ import 'package:bluequito_andina_app/features/settings/presentation/open_whatsap
 
 /// Screen 8. Order confirmation and status.
 class OrderStatusScreen extends ConsumerWidget {
-  const OrderStatusScreen({super.key, required this.orderId});
+  const OrderStatusScreen({super.key, required this.number});
 
-  final String orderId;
+  final String number;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final order = ref.watch(orderProvider(orderId));
-    if (order == null) {
-      return Scaffold(
-        body: SafeArea(
-          child: Column(
-            children: [
-              const CustomAppBar(title: 'Pedido'),
-              Expanded(
-                child: Center(
-                  child: Text(
-                    'No encontramos este pedido.',
-                    style: AppTextStyles.bodyLarge,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+    // The list behind shows the same status
+    ref.listen(orderProvider(number), (_, next) {
+      if (next.value case final order?) {
+        ref.read(ordersProvider.notifier).update(order);
+      }
+    });
+    final state = ref.watch(orderProvider(number));
+    final order =
+        state.value ??
+        // What the list already knew, shown until the order is loaded
+        ref
+            .read(ordersProvider)
+            .value
+            ?.where((order) => '${order.number}' == number)
+            .firstOrNull;
+    if (order != null) {
+      return _OrderView(order: order, onRefresh: () => _refresh(ref));
     }
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          children: [
+            const CustomAppBar(title: 'Pedido'),
+            Expanded(
+              child: switch (state.isLoading ? null : state.error) {
+                null => ListView(
+                  padding: const EdgeInsets.fromLTRB(22, 6, 22, 0),
+                  children: const [
+                    LoadingShape(height: 260),
+                    SizedBox(height: 22),
+                    LoadingShape(height: 120),
+                  ],
+                ),
+                ApiException(code: 'NOT_FOUND') => StatusMessage(
+                  title: 'No encontramos este pedido',
+                  message: 'Mira todos tus pedidos en la lista.',
+                  actionLabel: 'Ver mis pedidos',
+                  onAction: () => context.go(Routes.orders),
+                ),
+                final error? => StatusMessage.error(
+                  error,
+                  onRetry: () => ref.invalidate(orderProvider(number)),
+                ),
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
+  Future<void> _refresh(WidgetRef ref) async {
+    try {
+      await ref.refresh(orderProvider(number).future);
+    } on ApiException catch (error) {
+      ToastManager.show(error.message);
+    }
+  }
+}
+
+class _OrderView extends StatelessWidget {
+  const _OrderView({required this.order, required this.onRefresh});
+
+  final Order order;
+  final RefreshCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
     final cancelledOn = order.cancelledOn;
 
     return Scaffold(
-      body: SingleChildScrollView(
-        physics: const ClampingScrollPhysics(),
-        child: ColoredBox(
-          color: AppTheme.navy,
-          child: Column(
-            children: [
-              Stack(
-                children: [
-                  if (cancelledOn == null)
-                    OrderTrail(order: order)
-                  else
-                    CoverPhoto(curve: CoverHeader.curveOf(context)),
-                  Positioned(
-                    left: 18,
-                    top: MediaQuery.paddingOf(context).top + 6,
-                    child: RoundIconButton(
-                      icon: AssetConst.back,
-                      label: 'Volver',
-                      background: Colors.white,
-                      onTap: () => goBack(context),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 10, 22, 26),
-                child: Column(
+      body: RefreshIndicator(
+        color: AppTheme.navy,
+        backgroundColor: Colors.white,
+        edgeOffset: MediaQuery.paddingOf(context).top,
+        onRefresh: onRefresh,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(
+            parent: ClampingScrollPhysics(),
+          ),
+          child: ColoredBox(
+            color: AppTheme.navy,
+            child: Column(
+              children: [
+                Stack(
                   children: [
-                    Text(
-                      cancelledOn == null
-                          ? order.status.message
-                          : 'Tu pedido fue cancelado',
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.headline.copyWith(
-                        color: AppTheme.gold,
+                    if (cancelledOn == null)
+                      OrderTrail(order: order)
+                    else
+                      CoverPhoto(curve: CoverHeader.curveOf(context)),
+                    Positioned(
+                      left: 18,
+                      top: MediaQuery.paddingOf(context).top + 6,
+                      child: RoundIconButton(
+                        icon: AssetConst.back,
+                        label: 'Volver',
+                        background: Colors.white,
+                        onTap: () => goBack(context),
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      cancelledOn == null
-                          ? 'Pedido #${order.id} confirmado'
-                          : 'Pedido #${order.id}, '
-                                '${Formatters.date(cancelledOn)}',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (order.cancelReason case final reason?)
-                      _CancelReason(reason),
                   ],
                 ),
-              ),
-              _OrderSummary(order: order),
-            ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 10, 22, 26),
+                  child: Column(
+                    children: [
+                      Text(
+                        cancelledOn == null
+                            ? order.status.message
+                            : 'Tu pedido fue cancelado',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.headline.copyWith(
+                          color: AppTheme.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        cancelledOn == null
+                            ? 'Pedido #${order.number} confirmado'
+                            : 'Pedido #${order.number}, '
+                                  '${Formatters.date(cancelledOn)}',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: Colors.white,
+                        ),
+                      ),
+                      if (order.cancelReason case final reason?)
+                        _CancelReason(reason),
+                    ],
+                  ),
+                ),
+                _OrderSummary(order: order),
+              ],
+            ),
           ),
         ),
       ),
@@ -208,7 +269,7 @@ class _OrderSummary extends ConsumerWidget {
             onTap: () => openWhatsApp(
               context,
               ref,
-              message: 'Hola, tengo una pregunta sobre mi pedido #${order.id}.',
+              message: 'Hola, tengo una pregunta sobre mi pedido #${order.number}.',
             ),
           ),
         ],

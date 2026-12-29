@@ -109,9 +109,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                 const NoTransitionPage(child: OrderHistoryScreen()),
             routes: [
               GoRoute(
-                path: ':id',
+                path: ':number',
                 builder: (_, state) =>
-                    OrderStatusScreen(orderId: state.pathParameters['id']!),
+                    OrderStatusScreen(number: state.pathParameters['number']!),
               ),
             ],
           ),

@@ -3,7 +3,6 @@ import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/widgets/order_status_pill.dart';
 
@@ -35,7 +34,7 @@ class OrderCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Pedido #${order.id}',
+                        'Pedido #${order.number}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelLarge,
@@ -45,7 +44,7 @@ class OrderCard extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  Formatters.date(order.date),
+                  Formatters.date(order.dates[OrderStatus.received]!),
                   style: AppTextStyles.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -56,7 +55,7 @@ class OrderCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          Formatters.items(order.items.units),
+                          Formatters.items(order.units),
                           style: AppTextStyles.bodySmall,
                         ),
                         Text(
@@ -80,7 +79,7 @@ class OrderCard extends StatelessWidget {
 class OrderThumbs extends StatelessWidget {
   const OrderThumbs({super.key, required this.items});
 
-  final List<CartItem> items;
+  final List<OrderItem> items;
 
   static const _max = 3;
 
@@ -96,7 +95,7 @@ class OrderThumbs extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 7),
               child: ProductThumb(
-                path: item.product.image,
+                path: item.image,
                 size: 54,
                 height: 60,
                 radius: 12,

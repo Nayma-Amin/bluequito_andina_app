@@ -25,7 +25,7 @@ class Routes {
       '$welcome?next=$next${register ? '&register=1' : ''}';
 
   static String productDetail(String id) => '$product/$id';
-  static String orderStatus(String id) => '$orders/$id';
+  static String orderStatus(String number) => '$orders/$number';
   static String categoryProducts(String categoryId) =>
       '$productList?category=$categoryId';
 }

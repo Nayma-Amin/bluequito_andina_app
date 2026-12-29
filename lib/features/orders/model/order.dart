@@ -1,5 +1,3 @@
-import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
-
 /// Same steps the admin panel uses.
 enum OrderStatus {
   received('Recibido', 'Recibimos tu pedido'),
@@ -20,25 +18,73 @@ enum OrderStatus {
   String get shortLabel => _shortLabel ?? label;
 }
 
+/// A product as it was on the day of purchase, with today's photo.
+class OrderItem {
+  const OrderItem({
+    required this.name,
+    required this.quantity,
+    required this.image,
+  });
+
+  factory OrderItem.fromJson(Map<String, dynamic> json) => OrderItem(
+    name: json['name'] as String,
+    quantity: json['quantity'] as int,
+    image: json['image'] as String?,
+  );
+
+  final String name;
+  final int quantity;
+  final String? image;
+}
+
 class Order {
   const Order({
-    required this.id,
-    required this.statusDates,
+    required this.number,
     required this.status,
+    required this.dates,
     required this.items,
-    required this.deliveryCost,
+    required this.total,
     required this.address,
     this.cancelledOn,
     this.cancelReason,
   });
 
-  final String id;
+  factory Order.fromJson(Map<String, dynamic> json) {
+    final contact = json['contact'] as Map<String, dynamic>?;
+    return Order(
+      number: json['number'] as int,
+      status: OrderStatus.values.byName(json['status'] as String),
+      dates: {
+        for (final step in OrderStatus.values)
+          step: ?_inEcuador(json['${step.name}At']),
+      },
+      items: [
+        for (final item in json['items'] as List)
+          OrderItem.fromJson(item as Map<String, dynamic>),
+      ],
+      total: (json['total'] as num).toDouble(),
+      address: contact == null
+          ? ''
+          : '${contact['street']}, ${contact['city']}',
+      cancelledOn: _inEcuador(json['cancelledAt']),
+      cancelReason: json['cancelReason'] as String?,
+    );
+  }
 
-  /// When each status was reached, in the order of [OrderStatus].
-  final List<DateTime> statusDates;
+  /// The API sends UTC. Ecuador is 5 hours behind, all year.
+  static DateTime? _inEcuador(Object? value) => value is String
+      ? DateTime.parse(value).toUtc().subtract(const Duration(hours: 5))
+      : null;
+
+  final int number;
   final OrderStatus status;
-  final List<CartItem> items;
-  final double deliveryCost;
+
+  /// When each step was reached.
+  final Map<OrderStatus, DateTime> dates;
+  final List<OrderItem> items;
+
+  /// What was paid, with the delivery.
+  final double total;
   final String address;
 
   /// Set when andina cancels the order. [status] stays at its last step.
@@ -47,14 +93,7 @@ class Order {
   /// Why andina cancelled it, in their own words.
   final String? cancelReason;
 
-  double get total => items.subtotal + deliveryCost;
-
   bool get isCancelled => cancelledOn != null;
 
-  /// When the customer bought.
-  DateTime get date => statusDates.first;
-
-  /// Null when the order hasn't reached [step] yet.
-  DateTime? dateOf(OrderStatus step) =>
-      step.index < statusDates.length ? statusDates[step.index] : null;
+  int get units => items.fold(0, (sum, item) => sum + item.quantity);
 }

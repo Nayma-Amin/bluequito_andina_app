@@ -13,16 +13,6 @@ class ProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = this.path;
     if (path == null) return SizedBox(height: height);
-    // TODO(orders): the sample orders still use photos inside the app.
-    if (path.startsWith('assets/')) {
-      return Image.asset(
-        path,
-        height: height,
-        fit: BoxFit.contain,
-        filterQuality: FilterQuality.medium,
-        excludeFromSemantics: true,
-      );
-    }
     return Image.network(
       AppUrls.fileUrl(path),
       height: height,

@@ -92,7 +92,7 @@ class CardFieldsState extends State<CardFields> {
                 textInputAction: TextInputAction.done,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(4),
+                  LengthLimitingTextInputFormatter(3),
                 ],
                 errorText: _codeError,
                 onChanged: (_) {

@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bluequito_andina_app/core/common/async_content.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
-import 'package:bluequito_andina_app/core/common/loading_shape.dart';
+import 'package:bluequito_andina_app/core/common/paged_list.dart';
 import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
-import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
@@ -54,9 +52,6 @@ class _Orders extends ConsumerStatefulWidget {
 }
 
 class _OrdersState extends ConsumerState<_Orders> {
-  /// Loads the next page before the end is reached.
-  static const _loadBefore = 600.0;
-
   @override
   void initState() {
     super.initState();
@@ -66,54 +61,26 @@ class _OrdersState extends ConsumerState<_Orders> {
 
   @override
   Widget build(BuildContext context) {
-    final notifier = ref.watch(ordersProvider.notifier);
-    final padding = EdgeInsets.fromLTRB(
-      18,
-      14,
-      18,
-      BottomNavBar.spaceBelow(context),
-    );
-    return AsyncContent(
+    return PagedList(
       state: ref.watch(ordersProvider),
-      onRetry: notifier.retry,
-      loading: ListView(
-        padding: padding,
-        children: const [
-          LoadingShape(height: 150),
-          SizedBox(height: 12),
-          LoadingShape(height: 150),
-        ],
+      notifier: ref.watch(ordersProvider.notifier),
+      padding: EdgeInsets.fromLTRB(
+        18,
+        14,
+        18,
+        BottomNavBar.spaceBelow(context),
       ),
-      builder: (orders) => orders.isEmpty
-          ? StatusMessage(
-              title: 'Todavía no tienes pedidos',
-              message: 'Cuando compres, aquí verás cada pedido.',
-              actionLabel: 'Ver productos',
-              onAction: () => context.go(Routes.productList),
-            )
-          : RefreshIndicator(
-              color: AppTheme.navy,
-              backgroundColor: Colors.white,
-              onRefresh: notifier.refresh,
-              child: NotificationListener<ScrollNotification>(
-                onNotification: (scroll) {
-                  if (scroll.metrics.extentAfter < _loadBefore) {
-                    notifier.loadMore();
-                  }
-                  return false;
-                },
-                child: ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: padding,
-                  itemCount: orders.length,
-                  itemBuilder: (_, i) => OrderCard(
-                    order: orders[i],
-                    onTap: () =>
-                        context.go(Routes.orderStatus('${orders[i].number}')),
-                  ),
-                ),
-              ),
-            ),
+      loadingHeight: 150,
+      empty: StatusMessage(
+        title: 'Todavía no tienes pedidos',
+        message: 'Cuando compres, aquí verás cada pedido.',
+        actionLabel: 'Ver productos',
+        onAction: () => context.go(Routes.productList),
+      ),
+      itemBuilder: (order) => OrderCard(
+        order: order,
+        onTap: () => context.go(Routes.orderStatus('${order.number}')),
+      ),
     );
   }
 }

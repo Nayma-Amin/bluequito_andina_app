@@ -18,7 +18,7 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isOffer = notification.productId != null;
+    final isOffer = notification.isOffer;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Semantics(
@@ -53,18 +53,18 @@ class NotificationCard extends StatelessWidget {
                       children: [
                         Text(
                           notification.title,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.label,
                         ),
                         const SizedBox(height: 2),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
+                            // Whole, because an offer can only be read here
                             Expanded(
                               child: Text(
                                 notification.body,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: AppTextStyles.bodySmall,
                               ),
                             ),

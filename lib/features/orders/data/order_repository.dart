@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/common/paged_list.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 
@@ -8,17 +9,14 @@ class OrderRepository {
 
   final NetworkCaller _api;
 
-  /// How many come on each page.
-  static const pageSize = 20;
-
-  /// Newest first. [total] counts the orders of all pages.
-  Future<({List<Order> orders, int total})> list({int page = 1}) async {
+  /// Newest first.
+  Future<ListPage<Order>> list(int page) async {
     final response = await _api.getRequest('/orders', query: {'page': '$page'});
-    final orders = [
+    final items = [
       for (final json in response.data as List)
         Order.fromJson(json as Map<String, dynamic>),
     ];
-    return (orders: orders, total: response.total ?? orders.length);
+    return (items: items, total: response.total ?? items.length);
   }
 
   Future<Order> get(String number) async {

@@ -1,3 +1,5 @@
+import 'package:bluequito_andina_app/core/utils/ecuador_time.dart';
+
 /// Same steps the admin panel uses.
 enum OrderStatus {
   received('Recibido', 'Recibimos tu pedido'),
@@ -56,7 +58,7 @@ class Order {
       status: OrderStatus.values.byName(json['status'] as String),
       dates: {
         for (final step in OrderStatus.values)
-          step: ?_inEcuador(json['${step.name}At']),
+          step: ?_date(json['${step.name}At']),
       },
       items: [
         for (final item in json['items'] as List)
@@ -66,15 +68,13 @@ class Order {
       address: contact == null
           ? ''
           : '${contact['street']}, ${contact['city']}',
-      cancelledOn: _inEcuador(json['cancelledAt']),
+      cancelledOn: _date(json['cancelledAt']),
       cancelReason: json['cancelReason'] as String?,
     );
   }
 
-  /// The API sends UTC. Ecuador is 5 hours behind, all year.
-  static DateTime? _inEcuador(Object? value) => value is String
-      ? DateTime.parse(value).toUtc().subtract(const Duration(hours: 5))
-      : null;
+  static DateTime? _date(Object? value) =>
+      value is String ? inEcuador(value) : null;
 
   final int number;
   final OrderStatus status;

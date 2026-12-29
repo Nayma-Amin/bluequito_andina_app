@@ -7,6 +7,9 @@ import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 class LogoRibbon extends StatelessWidget {
   const LogoRibbon({super.key, this.width = 84});
 
+  /// On the splash screen, and where Welcome starts from.
+  static const splashWidth = 160.0;
+
   final double width;
 
   /// Height of the logo compared to its width.

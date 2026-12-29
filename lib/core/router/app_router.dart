@@ -32,14 +32,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           final screen = WelcomeScreen(
             next: next,
             startOnRegister: state.uri.queryParameters['register'] == '1',
+            fromSplash: state.extra == Routes.splash,
           );
           if (next != null) {
             return MaterialPage(key: state.pageKey, child: screen);
           }
-          // Fades in, because the splash screen has the same photo.
+          // Welcome starts looking like the splash screen, so this short fade
+          // isn't seen. Its own animation comes next.
           return CustomTransitionPage(
             key: state.pageKey,
             child: screen,
+            transitionDuration: WelcomeScreen.fadeTime,
             transitionsBuilder: (_, animation, _, child) =>
                 FadeTransition(opacity: animation, child: child),
           );

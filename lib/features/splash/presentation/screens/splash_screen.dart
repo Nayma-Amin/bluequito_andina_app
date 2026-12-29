@@ -1,10 +1,9 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bluequito_andina_app/core/common/catalog_title.dart';
 import 'package:bluequito_andina_app/core/common/logo_ribbon.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -27,7 +26,6 @@ class SplashScreen extends ConsumerStatefulWidget {
 
 class _SplashScreenState extends ConsumerState<SplashScreen> {
   static const _shortestTime = Duration(milliseconds: 2400);
-  static const _ribbonWidth = 160.0;
   static const _photo = AssetImage(AssetConst.cover);
 
   bool _started = false;
@@ -46,7 +44,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   /// white flash in between.
   Future<void> _start() async {
     final binding = WidgetsBinding.instance..deferFirstFrame();
-    await precacheImage(_photo, context);
+    await Future.wait([
+      precacheImage(_photo, context),
+      // For Welcome, where the gold curve comes in moving
+      precacheImage(const AssetImage(AssetConst.goldFoil), context),
+    ]);
     binding.allowFirstFrame();
     if (!mounted) return;
     setState(() => _photoReady = true);
@@ -63,7 +65,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
     await shown;
     if (!mounted) return;
-    context.go(ref.read(isGuestProvider) ? Routes.welcome : Routes.home);
+    if (ref.read(isGuestProvider)) {
+      context.go(Routes.welcome, extra: Routes.splash);
+    } else {
+      context.go(Routes.home);
+    }
   }
 
   void _retry() {
@@ -93,7 +99,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                 curve: const Interval(.45, 1, curve: Curves.easeOut),
                 builder: (_, opacity, child) =>
                     Opacity(opacity: opacity, child: child),
-                child: const _CatalogTitle(),
+                child: const CatalogTitle(),
               ),
             ),
             Positioned(
@@ -108,7 +114,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   translation: Offset(0, y),
                   child: child,
                 ),
-                child: const Center(child: LogoRibbon(width: _ribbonWidth)),
+                child: const Center(child: LogoRibbon(width: LogoRibbon.splashWidth)),
               ),
             ),
           ],
@@ -121,50 +127,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// "Andina Corporation, Since 1994." as on the cover of the catalog.
-class _CatalogTitle extends StatelessWidget {
-  const _CatalogTitle();
-
-  /// Height of the title compared to its width.
-  static const _ratio = 94.27 / 216.83;
-
-  @override
-  Widget build(BuildContext context) {
-    final width = math.min(300.0, MediaQuery.sizeOf(context).width * .72);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // White glow behind the letters, so they can be read on the photo.
-        Positioned.fill(
-          left: -10,
-          top: -10,
-          right: -10,
-          bottom: -10,
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(
-              sigmaX: 20,
-              sigmaY: 20,
-              tileMode: TileMode.decal,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(45),
-              ),
-            ),
-          ),
-        ),
-        SvgPicture.asset(
-          AssetConst.appTitle,
-          width: width,
-          height: width * _ratio,
-          semanticsLabel: 'Andina Corporation, Since 1994',
-        ),
-      ],
     );
   }
 }

@@ -6,13 +6,13 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/delete_account_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/profile_tile.dart';
+import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
 
 /// Screen 10. Profile and settings.
 class ProfileScreen extends ConsumerWidget {
@@ -96,11 +96,12 @@ class ProfileScreen extends ConsumerWidget {
                     value: user.offerAlerts,
                     onChanged: auth.setOfferAlerts,
                   ),
-                  const ProfileTile(
+                  ProfileTile(
                     icon: AssetConst.chat,
                     title: 'Ayuda por WhatsApp',
                     subtitle: 'Habla con andina',
-                    onTap: ToastManager.whatsAppPending,
+                    onTap: () =>
+                        openWhatsApp(context, ref, message: 'Hola, necesito ayuda.'),
                   ),
                   ProfileTile(
                     icon: AssetConst.document,
@@ -157,11 +158,11 @@ class ProfileScreen extends ConsumerWidget {
 }
 
 /// What a visitor without an account can open here.
-class _GuestProfile extends StatelessWidget {
+class _GuestProfile extends ConsumerWidget {
   const _GuestProfile();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       body: ListView(
         physics: const ClampingScrollPhysics(),
@@ -179,11 +180,12 @@ class _GuestProfile extends StatelessWidget {
                   next: Routes.profile,
                 ),
                 const SizedBox(height: 22),
-                const ProfileTile(
+                ProfileTile(
                   icon: AssetConst.chat,
                   title: 'Ayuda por WhatsApp',
                   subtitle: 'Habla con andina',
-                  onTap: ToastManager.whatsAppPending,
+                  onTap: () =>
+                      openWhatsApp(context, ref, message: 'Hola, necesito ayuda.'),
                 ),
                 ProfileTile(
                   icon: AssetConst.document,

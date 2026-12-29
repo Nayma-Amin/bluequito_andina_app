@@ -9,13 +9,13 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart_item.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/widgets/order_card.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/widgets/order_trail.dart';
+import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
 
 /// Screen 8. Order confirmation and status.
 class OrderStatusScreen extends ConsumerWidget {
@@ -108,13 +108,13 @@ class OrderStatusScreen extends ConsumerWidget {
   }
 }
 
-class _OrderSummary extends StatelessWidget {
+class _OrderSummary extends ConsumerWidget {
   const _OrderSummary({required this.order});
 
   final Order order;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
@@ -166,12 +166,16 @@ class _OrderSummary extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          const PrimaryButton(
+          PrimaryButton(
             label: 'Ayuda por WhatsApp',
             icon: AssetConst.chat,
             background: AppTheme.navy,
             foreground: Colors.white,
-            onTap: ToastManager.whatsAppPending,
+            onTap: () => openWhatsApp(
+              context,
+              ref,
+              message: 'Hola, tengo una pregunta sobre mi pedido #${order.id}.',
+            ),
           ),
         ],
       ),

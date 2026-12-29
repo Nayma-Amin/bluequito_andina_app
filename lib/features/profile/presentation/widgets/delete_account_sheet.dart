@@ -26,6 +26,9 @@ class _DeleteAccountSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      // The camera of some phones is on one side, away from the sheet
+      left: false,
+      right: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 26, 24, 16),
         child: Column(

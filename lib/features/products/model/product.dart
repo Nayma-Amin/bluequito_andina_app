@@ -65,6 +65,9 @@ class Product {
 
   String? get image => images.firstOrNull;
 
+  /// With its code, to know exactly which one it is.
+  String get fullName => code == null ? name : '$name ($code)';
+
   bool get isAvailable => stock > 0;
   bool get isOnOffer => oldPrice != null;
 

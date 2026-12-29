@@ -97,6 +97,9 @@ class _EditSheetState extends State<_EditSheet> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
+      // The camera of some phones is on one side, away from the sheet
+      left: false,
+      right: false,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           24,

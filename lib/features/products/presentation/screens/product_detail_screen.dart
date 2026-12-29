@@ -19,10 +19,10 @@ import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/add_to_cart.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
+import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
 
 /// Screen 5. Product detail.
 class ProductDetailScreen extends ConsumerStatefulWidget {
@@ -186,12 +186,16 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
             padding: EdgeInsets.fromLTRB(20, 8, 20, bottomInset),
             child: Row(
               children: [
-                const RoundIconButton(
+                RoundIconButton(
                   icon: AssetConst.chat,
                   label: 'Preguntar por WhatsApp',
                   size: 56,
                   iconSize: 25,
-                  onTap: ToastManager.whatsAppPending,
+                  onTap: () => openWhatsApp(
+                    context,
+                    ref,
+                    message: 'Hola, quiero preguntar por ${product.fullName}.',
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

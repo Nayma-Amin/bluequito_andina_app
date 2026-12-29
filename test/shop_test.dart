@@ -8,6 +8,9 @@ import 'package:bluequito_andina_app/features/products/data/product_repository.d
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/model/product_filter.dart';
 import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
+import 'package:bluequito_andina_app/features/profile/model/legal_document.dart';
+import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
+import 'package:bluequito_andina_app/features/settings/presentation/providers/settings_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -170,5 +173,35 @@ void main() {
         isA<ApiException>().having((e) => e.code, 'code', 'NOT_FOUND'),
       ),
     );
+  });
+
+  test('the WhatsApp message is already written', () {
+    final link = whatsAppLink('+593 99 000 0000', 'Hola, ¿tienen té & miel?');
+    expect(link?.scheme, 'whatsapp');
+    expect(link?.queryParameters, {
+      'phone': '593990000000',
+      'text': 'Hola, ¿tienen té & miel?',
+    });
+    expect('$link', isNot(contains('+')));
+    expect(whatsAppLink('', 'Hola'), isNull);
+  });
+
+  test('the legal texts come from the settings, with their headings', () async {
+    final app = appWith(
+      (_) async => _ok({
+        'deliveryCost': 3.5,
+        'whatsapp': '',
+        'terms': 'Introducción.\n\n1. Pagos\nTexto de los pagos.',
+        'privacy': '',
+      }),
+    );
+    final settings = await app.read(settingsProvider.future);
+    expect(settings.deliveryCost, 3.5);
+    expect(legalLines(LegalDocument.terms.textIn(settings)), [
+      (text: 'Introducción.', isHeading: false),
+      (text: '1. Pagos', isHeading: true),
+      (text: 'Texto de los pagos.', isHeading: false),
+    ]);
+    expect(legalLines(LegalDocument.privacy.textIn(settings)), isEmpty);
   });
 }

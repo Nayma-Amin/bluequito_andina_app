@@ -1,25 +1,29 @@
-/// Legal texts opened from the profile.
-// TODO(content): headings only. Replace with the final texts from andina.
-enum LegalDocument {
-  terms('Términos y condiciones', [
-    ('Uso de la app', 'Quién puede usar la app y cómo funciona la cuenta.'),
-    ('Pedidos y precios', 'Cómo se confirma un pedido y qué incluye el precio.'),
-    ('Pagos', 'Formas de pago y qué pasa si un pago no se aprueba.'),
-    ('Envíos', 'Zonas de entrega, costo y tiempos.'),
-    ('Cambios y devoluciones', 'Cuándo y cómo pedir un cambio o reembolso.'),
-    ('Contacto', 'Cómo comunicarse con andina.'),
-  ]),
-  privacy('Política de privacidad', [
-    ('Datos que recopilamos', 'Qué datos pedimos para la cuenta y los pedidos.'),
-    ('Cómo usamos tus datos', 'Para qué se usa cada dato.'),
-    ('Con quién los compartimos', 'Empresas de pago, envío y otros servicios.'),
-    ('Cuánto tiempo los guardamos', 'Qué se conserva y durante cuánto tiempo.'),
-    ('Tus derechos', 'Cómo ver, corregir o eliminar tus datos.'),
-    ('Contacto', 'A quién escribir sobre tu privacidad.'),
-  ]);
+import 'package:bluequito_andina_app/features/settings/model/store_settings.dart';
 
-  const LegalDocument(this.title, this.sections);
+/// Legal texts opened from the profile. andina writes them in the panel.
+enum LegalDocument {
+  terms('Términos y condiciones'),
+  privacy('Política de privacidad');
+
+  const LegalDocument(this.title);
 
   final String title;
-  final List<(String heading, String text)> sections;
+
+  String textIn(StoreSettings settings) => switch (this) {
+    terms => settings.terms,
+    privacy => settings.privacy,
+  };
 }
+
+typedef LegalLine = ({String text, bool isHeading});
+
+/// Separates [text] into lines. A short one that starts with a number, such
+/// as "2. Pagos", is a heading.
+List<LegalLine> legalLines(String text) => [
+  for (final line in text.split('\n').map((line) => line.trim()))
+    if (line.isNotEmpty)
+      (
+        text: line,
+        isHeading: line.length <= 70 && RegExp(r'^\d+\.\s').hasMatch(line),
+      ),
+];

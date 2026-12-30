@@ -118,7 +118,7 @@ class NetworkCaller {
     }
     if (json case {'code': final String code}) {
       final field = switch (json['errorMessages']) {
-        [{'path': final String url}, ...] when path.isNotEmpty => path,
+        [{'path': final String path}, ...] when path.isNotEmpty => path,
         _ => null,
       };
       throw ApiException(code, field: field);

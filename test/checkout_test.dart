@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
@@ -37,6 +38,13 @@ class _Api {
 
   /// The payment is made, but its answer doesn't arrive.
   bool loseAnswer = false;
+
+  /// Without it, payments are simulated.
+  bool hasPayphone = false;
+
+  /// How many questions about a payment don't get an answer.
+  int failures = 0;
+  final Set<String> released = {};
   final Map<String, int?> payments = {};
   final List<String> calls = [];
 
@@ -71,7 +79,10 @@ class _Api {
       expect(body, {'channel': 'app', 'expectedTotal': units * 10 + 3.5});
       final id = 'p${payments.length + 1}';
       payments[id] = null;
-      return _ok({'id': id});
+      return _ok({
+        'id': id,
+        'payUrl': hasPayphone ? 'https://api.ejemplo.com/pay/$id' : null,
+      });
     }
 
     final id = path.split('/')[2];
@@ -83,9 +94,18 @@ class _Api {
       }
       if (loseAnswer) throw http.ClientException('off');
     }
+    if (path.endsWith('/cancel') && payments[id] == null) released.add(id);
+    if (request.method == 'GET' && failures > 0) {
+      failures--;
+      throw http.ClientException('off');
+    }
     return _ok({
       'id': id,
-      'status': payments[id] == null ? 'pending' : 'paid',
+      'status': payments[id] != null
+          ? 'paid'
+          : released.contains(id)
+          ? 'released'
+          : 'pending',
       'orderNumber': payments[id],
     });
   }
@@ -127,8 +147,17 @@ void main() {
 
   tearDown(() => app.dispose());
 
-  Future<int> pay({bool approved = true, double total = 23.5}) =>
-      app.read(checkoutProvider).pay(total: total, approved: approved);
+  Future<int> pay({
+    bool approved = true,
+    double total = 23.5,
+    Future<bool> Function(Uri page)? openPage,
+  }) => app
+      .read(checkoutProvider)
+      .pay(
+        total: total,
+        approved: approved,
+        openPage: openPage ?? (_) async => fail('Payphone was opened'),
+      );
 
   test('an approved payment gives the number of the order', () async {
     expect(await pay(), 1001);
@@ -187,6 +216,84 @@ void main() {
   test('the last change of the cart is saved before paying', () async {
     app.read(cartProvider.notifier).setQuantity('a', 3);
     expect(await pay(total: 33.5), 1001);
+  });
+
+  group('with Payphone', () {
+    setUp(() => api.hasPayphone = true);
+
+    /// What happens in the browser, and then they return to the app.
+    Future<bool> Function(Uri) browser(void Function(String id) act) =>
+        (page) async {
+          act(page.pathSegments.last);
+          Timer.run(app.read(checkoutProvider).checkNow);
+          return true;
+        };
+
+    test('gives the order when Payphone approved it', () async {
+      Uri? opened;
+      final number = await pay(
+        openPage: (page) {
+          opened = page;
+          return browser((id) => api.payments[id] = 1001)(page);
+        },
+      );
+      expect(number, 1001);
+      expect('$opened', 'https://api.ejemplo.com/pay/p1');
+      expect(api.calls.where((call) => call.contains('test-payment')), isEmpty);
+      expect(app.read(checkoutProvider).hasUnanswered, isFalse);
+    });
+
+    test('keeps asking when the connection fails', () async {
+      api.failures = 1;
+      final checkout = app.read(checkoutProvider);
+      final paying = pay(openPage: browser((id) => api.payments[id] = 1001));
+      final asking = Timer.periodic(
+        const Duration(milliseconds: 5),
+        (_) => checkout.checkNow(),
+      );
+      expect(await paying, 1001);
+      asking.cancel();
+      expect(api.failures, 0);
+    });
+
+    test('a rejected one can be tried again', () async {
+      await expectLater(
+        pay(openPage: browser(api.released.add)),
+        throwsA(isA<NotPaidException>()),
+      );
+      expect(api.orders, 0);
+      expect(
+        await pay(openPage: browser((id) => api.payments[id] = 1001)),
+        1001,
+      );
+    });
+
+    test('ends when they cancel, or when the page can\'t open', () async {
+      final checkout = app.read(checkoutProvider);
+      await expectLater(
+        pay(
+          openPage: (_) async {
+            Timer.run(checkout.cancel);
+            return true;
+          },
+        ),
+        throwsA(isA<NotPaidException>()),
+      );
+      expect(api.released, {'p1'});
+
+      await expectLater(
+        pay(openPage: (_) async => false),
+        throwsA(
+          isA<NotPaidException>().having(
+            (e) => e.message,
+            'message',
+            contains('No pudimos abrir'),
+          ),
+        ),
+      );
+      expect(api.released, {'p1', 'p2'});
+      expect(checkout.hasUnanswered, isFalse);
+    });
   });
 
   test('numbers are grouped while typing', () {

@@ -39,6 +39,8 @@ class AppUrls {
   static const String checkout = '$baseUrl/checkout';
   static String checkoutById(String id) => '$baseUrl/checkout/$id';
 
+  static String cancelCheckout(String id) => '$baseUrl/checkout/$id/cancel';
+
   /// Only while testing.
   static String testPayment(String id) => '$baseUrl/checkout/$id/test-payment';
 

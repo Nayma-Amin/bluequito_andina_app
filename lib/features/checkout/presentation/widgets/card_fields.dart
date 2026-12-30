@@ -5,9 +5,8 @@ import 'package:bluequito_andina_app/core/utils/grouped_digits_formatter.dart';
 import 'package:bluequito_andina_app/features/auth/widgets/auth_text_field.dart';
 import 'package:bluequito_andina_app/features/checkout/model/test_card.dart';
 
-/// Card details, entered for each order. They never leave this form.
-// TODO(payment): only for test payments. Payphone has its own secure page, and
-// the app must not read or store card numbers.
+/// Card details for a test payment. They never leave this form. Real cards are
+/// typed on Payphone's own page.
 class CardFields extends StatefulWidget {
   const CardFields({super.key});
 

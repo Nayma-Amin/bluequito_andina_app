@@ -69,7 +69,7 @@ class OrderStatusScreen extends ConsumerWidget {
                   actionLabel: 'Ver mis pedidos',
                   onAction: () => context.go(Routes.orders),
                 ),
-                final error? => StatusMessage.error(
+                final error => StatusMessage.error(
                   error,
                   onRetry: () => ref.invalidate(orderProvider(number)),
                 ),
@@ -83,7 +83,8 @@ class OrderStatusScreen extends ConsumerWidget {
 
   Future<void> _refresh(WidgetRef ref) async {
     try {
-      await ref.refresh(orderProvider(number).future);
+      ref.invalidate(orderProvider(number));
+      await ref.read(orderProvider(number).future);
     } on ApiException catch (error) {
       ToastManager.show(error.message);
     }

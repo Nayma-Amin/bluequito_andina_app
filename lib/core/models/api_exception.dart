@@ -26,6 +26,10 @@ class ApiException implements Exception {
     'PRICE_CHANGED' => 'Un precio cambió. Revisa tu carrito.',
     'CART_EMPTY' => 'Tu carrito está vacío.',
     'ADDRESS_MISSING' => 'Agrega tu dirección de entrega.',
+    'PAYMENT_IN_PROGRESS' =>
+      'Estamos revisando tu pago anterior. Espera un minuto.',
+    'PAYMENT_UNAVAILABLE' =>
+      'No pudimos conectar con Payphone. No te cobramos.',
     'TOO_MANY_REQUESTS' => 'Espera unos minutos e inténtalo otra vez.',
     _ => 'Algo salió mal. Inténtalo otra vez.',
   };

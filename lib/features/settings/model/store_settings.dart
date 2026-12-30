@@ -5,6 +5,7 @@ class StoreSettings {
     required this.whatsApp,
     required this.terms,
     required this.privacy,
+    required this.isTestPayment,
   });
 
   factory StoreSettings.fromJson(Map<String, dynamic> json) => StoreSettings(
@@ -12,6 +13,7 @@ class StoreSettings {
     whatsApp: json['whatsapp'] as String,
     terms: json['terms'] as String,
     privacy: json['privacy'] as String,
+    isTestPayment: json['payment'] != 'payphone',
   );
 
   final double deliveryCost;
@@ -20,4 +22,7 @@ class StoreSettings {
   final String whatsApp;
   final String terms;
   final String privacy;
+
+  /// True until andina's Payphone keys are in the API.
+  final bool isTestPayment;
 }

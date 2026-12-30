@@ -20,10 +20,12 @@ import 'package:bluequito_andina_app/features/cart/model/cart.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/cart_provider.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/widgets/order_totals.dart';
 import 'package:bluequito_andina_app/features/checkout/model/test_card.dart';
+import 'package:bluequito_andina_app/features/checkout/presentation/payment_page.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/providers/checkout_provider.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/address_card.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/card_fields.dart';
 import 'package:bluequito_andina_app/features/checkout/presentation/widgets/payment_card.dart';
+import 'package:bluequito_andina_app/features/checkout/presentation/widgets/payphone_note.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 
 /// Screen 7. Checkout.
@@ -35,6 +37,15 @@ class CheckoutScreen extends ConsumerWidget {
     final user = ref.watch(authProvider);
     // The login can end while this screen is open.
     if (user == null) return const _LoginAgain();
+
+    final loading = ListView(
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
+      children: const [
+        LoadingShape(height: 90),
+        SizedBox(height: 24),
+        LoadingShape(height: 200),
+      ],
+    );
 
     return Scaffold(
       body: Column(
@@ -48,15 +59,14 @@ class CheckoutScreen extends ConsumerWidget {
             child: AsyncContent(
               state: ref.watch(cartProvider),
               onRetry: ref.read(cartProvider.notifier).retry,
-              loading: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
-                children: const [
-                  LoadingShape(height: 90),
-                  SizedBox(height: 24),
-                  LoadingShape(height: 200),
-                ],
+              loading: loading,
+              builder: (cart) => AsyncContent(
+                state: ref.watch(isTestPaymentProvider),
+                onRetry: () => ref.invalidate(isTestPaymentProvider),
+                loading: loading,
+                builder: (isTest) =>
+                    _Payment(user: user, cart: cart, isTest: isTest),
               ),
-              builder: (cart) => _Payment(user: user, cart: cart),
             ),
           ),
         ],
@@ -66,10 +76,17 @@ class CheckoutScreen extends ConsumerWidget {
 }
 
 class _Payment extends ConsumerStatefulWidget {
-  const _Payment({required this.user, required this.cart});
+  const _Payment({
+    required this.user,
+    required this.cart,
+    required this.isTest,
+  });
 
   final AppUser user;
   final Cart cart;
+
+  /// Without Payphone, the card is typed here and nothing is charged.
+  final bool isTest;
 
   @override
   ConsumerState<_Payment> createState() => _PaymentState();
@@ -77,8 +94,56 @@ class _Payment extends ConsumerStatefulWidget {
 
 class _PaymentState extends ConsumerState<_Payment> {
   final _cardKey = GlobalKey<CardFieldsState>();
+  late final AppLifecycleListener _lifecycle;
   bool _isPaying = false;
   String? _error;
+
+  /// Payphone's page, while they are paying there.
+  Uri? _page;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(checkoutProvider).checkNow(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<int> _payAndClosePage(
+    Checkout checkout, {
+    required bool isApproved,
+  }) async {
+    final isTest = widget.isTest;
+    try {
+      return await checkout.pay(
+        total: widget.cart.total,
+        approved: isApproved,
+        openPage: _openPage,
+      );
+    } finally {
+      if (!isTest) await PaymentPage.close();
+    }
+  }
+
+  Future<bool> _openPage(Uri page) async {
+    final isOpen = await PaymentPage.open(page);
+    if (isOpen && mounted) setState(() => _page = page);
+    return isOpen;
+  }
+
+  Future<void> _cancel() async {
+    try {
+      await ref.read(checkoutProvider).cancel();
+    } on ApiException catch (error) {
+      ToastManager.show(error.message);
+    }
+  }
 
   Future<void> _pay() async {
     if (_isPaying) return;
@@ -88,7 +153,7 @@ class _PaymentState extends ConsumerState<_Payment> {
       return;
     }
     final card = _cardKey.currentState?.check();
-    if (card == null) return;
+    if (widget.isTest && card == null) return;
 
     final cartNotifier = ref.read(cartProvider.notifier);
     final checkout = ref.read(checkoutProvider);
@@ -98,9 +163,9 @@ class _PaymentState extends ConsumerState<_Payment> {
     });
     final int number;
     try {
-      number = await checkout.pay(
-        total: widget.cart.total,
-        approved: card == TestCard.approved,
+      number = await _payAndClosePage(
+        checkout,
+        isApproved: card == TestCard.approved,
       );
     } on NotPaidException catch (error) {
       _stop(error.message);
@@ -156,6 +221,7 @@ class _PaymentState extends ConsumerState<_Payment> {
     if (!mounted) return;
     setState(() {
       _isPaying = false;
+      _page = null;
       _error = message;
     });
   }
@@ -187,7 +253,10 @@ class _PaymentState extends ConsumerState<_Payment> {
                 const SizedBox(height: 10),
                 PaymentCard(holder: widget.user.name),
                 const SizedBox(height: 16),
-                CardFields(key: _cardKey),
+                if (widget.isTest)
+                  CardFields(key: _cardKey)
+                else
+                  const PayphoneNote(),
                 const SizedBox(height: 20),
                 OrderTotals(cart: cart),
               ],
@@ -213,11 +282,27 @@ class _PaymentState extends ConsumerState<_Payment> {
                     ),
                   ),
                 ),
-              PrimaryButton(
-                label: 'Pagar ${Formatters.price(cart.total)}',
-                isLoading: _isPaying,
-                onTap: cart.canBeBought ? _pay : null,
-              ),
+              if (_page case final page?) ...[
+                Text(
+                  'Termina tu pago en la página de Payphone.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.label,
+                ),
+                const SizedBox(height: 10),
+                PrimaryButton(
+                  label: 'Volver a la página de pago',
+                  onTap: () => PaymentPage.open(page),
+                ),
+                TextButton(
+                  onPressed: _cancel,
+                  child: Text('Cancelar el pago', style: AppTextStyles.link),
+                ),
+              ] else
+                PrimaryButton(
+                  label: 'Pagar ${Formatters.price(cart.total)}',
+                  isLoading: _isPaying,
+                  onTap: cart.canBeBought ? _pay : null,
+                ),
             ],
           ),
         ),

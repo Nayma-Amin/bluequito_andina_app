@@ -9,6 +9,9 @@ class AppTheme {
   /// Main actions, and headings on navy. Hard to read as text on white.
   static const Color gold = Color(0xFFDDB868);
 
+  /// Around the product on the banner.
+  static const Color paleGold = Color(0xFFF3D793);
+
   /// Soft background for icons, small pictures and quiet buttons.
   static const Color paleNavy = Color(0xFFE8F0F4);
 

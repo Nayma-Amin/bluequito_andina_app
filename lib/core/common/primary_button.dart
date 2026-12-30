@@ -60,12 +60,15 @@ class PrimaryButton extends StatelessWidget {
                         const SizedBox(width: 10),
                       ],
                       Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.labelLarge.copyWith(
-                            color: textColor,
+                        // With large text, the whole label still fits
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: textColor,
+                            ),
                           ),
                         ),
                       ),

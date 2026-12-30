@@ -314,9 +314,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(
-                    'Líder en productos naturales',
-                    style: AppTextStyles.title.copyWith(color: AppTheme.gold),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Líder en productos naturales',
+                        style: AppTextStyles.title.copyWith(
+                          color: AppTheme.gold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const _Since(),
+                    ],
                   ),
                 ),
               ),
@@ -537,6 +545,33 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Desde 1994" between two gold lines, as on the splash screen.
+class _Since extends StatelessWidget {
+  const _Since();
+
+  @override
+  Widget build(BuildContext context) {
+    const line = SizedBox(
+      width: 56,
+      height: 1.4,
+      child: ColoredBox(color: AppTheme.gold),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        line,
+        const SizedBox(width: 10),
+        Text(
+          'Desde 1994',
+          style: AppTextStyles.label.copyWith(color: Colors.white),
+        ),
+        const SizedBox(width: 10),
+        line,
+      ],
     );
   }
 }

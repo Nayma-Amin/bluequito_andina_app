@@ -36,10 +36,9 @@ class QuantityStepper extends StatelessWidget {
         ),
         SizedBox(
           width: compact ? 34 : 42,
-          child: Text(
-            '$quantity',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.labelLarge,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('$quantity', style: AppTextStyles.labelLarge),
           ),
         ),
         RoundIconButton(

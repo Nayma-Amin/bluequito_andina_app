@@ -4,17 +4,22 @@ import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 
-/// Asks before deleting the account, and stays open while it's deleted or if
-/// it couldn't be. Returns true when it was deleted.
-Future<bool> showDeleteAccountSheet(
+/// Asks before doing something. Returns true when they confirmed.
+///
+/// With [onConfirm] it stays open while that is done, or if it couldn't be.
+Future<bool> showConfirmSheet(
   BuildContext context, {
-  required Future<void> Function() onDelete,
+  required String title,
+  required String message,
+  required String confirmLabel,
+  bool isDanger = false,
+  Future<void> Function()? onConfirm,
 }) async {
-  final isDeleted = await showModalBottomSheet<bool>(
+  final isDone = await showModalBottomSheet<bool>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
-    // Dragging would close it while the account is being deleted
+    // Dragging would close it while [onConfirm] is being done
     enableDrag: false,
     backgroundColor: Colors.white,
     shape: const RoundedRectangleBorder(
@@ -22,35 +27,51 @@ Future<bool> showDeleteAccountSheet(
         top: Radius.circular(AppTheme.sheetRadius),
       ),
     ),
-    builder: (_) => _DeleteAccountSheet(onDelete: onDelete),
+    builder: (_) => _ConfirmSheet(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      isDanger: isDanger,
+      onConfirm: onConfirm,
+    ),
   );
-  return isDeleted ?? false;
+  return isDone ?? false;
 }
 
-class _DeleteAccountSheet extends StatefulWidget {
-  const _DeleteAccountSheet({required this.onDelete});
+class _ConfirmSheet extends StatefulWidget {
+  const _ConfirmSheet({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+    required this.isDanger,
+    required this.onConfirm,
+  });
 
-  final Future<void> Function() onDelete;
+  final String title;
+  final String message;
+  final String confirmLabel;
+  final bool isDanger;
+  final Future<void> Function()? onConfirm;
 
   @override
-  State<_DeleteAccountSheet> createState() => _DeleteAccountSheetState();
+  State<_ConfirmSheet> createState() => _ConfirmSheetState();
 }
 
-class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
-  bool _isDeleting = false;
+class _ConfirmSheetState extends State<_ConfirmSheet> {
+  bool _isBusy = false;
   String? _error;
 
-  Future<void> _delete() async {
+  Future<void> _confirm() async {
     setState(() {
-      _isDeleting = true;
+      _isBusy = true;
       _error = null;
     });
     try {
-      await widget.onDelete();
+      await widget.onConfirm?.call();
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
-        _isDeleting = false;
+        _isBusy = false;
         _error = error.message;
       });
       return;
@@ -61,7 +82,7 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_isDeleting,
+      canPop: !_isBusy,
       child: SafeArea(
         // The camera of some phones is on one side, away from the sheet
         left: false,
@@ -72,13 +93,9 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('¿Eliminar tu cuenta?', style: AppTextStyles.title),
+              Text(widget.title, style: AppTextStyles.title),
               const SizedBox(height: 10),
-              Text(
-                'Perderás tu cuenta, tus datos y tu historial de pedidos. '
-                'No podrás deshacerlo.',
-                style: AppTextStyles.bodyLarge,
-              ),
+              Text(widget.message, style: AppTextStyles.bodyLarge),
               if (_error case final error?) ...[
                 const SizedBox(height: 14),
                 Semantics(
@@ -93,19 +110,17 @@ class _DeleteAccountSheetState extends State<_DeleteAccountSheet> {
               ],
               const SizedBox(height: 22),
               PrimaryButton(
-                label: 'Eliminar mi cuenta',
-                background: AppTheme.danger,
-                foreground: Colors.white,
-                isLoading: _isDeleting,
-                onTap: _delete,
+                label: widget.confirmLabel,
+                background: widget.isDanger ? AppTheme.danger : AppTheme.gold,
+                foreground: widget.isDanger ? Colors.white : AppTheme.navy,
+                isLoading: _isBusy,
+                onTap: _confirm,
               ),
               const SizedBox(height: 10),
               PrimaryButton(
                 label: 'Cancelar',
                 background: AppTheme.paleNavy,
-                onTap: _isDeleting
-                    ? null
-                    : () => Navigator.of(context).pop(false),
+                onTap: _isBusy ? null : () => Navigator.of(context).pop(false),
               ),
             ],
           ),

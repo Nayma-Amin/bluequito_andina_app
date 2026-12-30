@@ -13,7 +13,7 @@ import 'package:bluequito_andina_app/features/auth/widgets/guest_prompt.dart';
 import 'package:bluequito_andina_app/features/cart/data/cart_store.dart';
 import 'package:bluequito_andina_app/features/cart/model/saved_cart.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
-import 'package:bluequito_andina_app/features/profile/presentation/widgets/delete_account_sheet.dart';
+import 'package:bluequito_andina_app/features/profile/presentation/widgets/confirm_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/edit_sheet.dart';
 import 'package:bluequito_andina_app/features/profile/presentation/widgets/profile_tile.dart';
 import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
@@ -26,9 +26,15 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _deleteAccount(BuildContext context, WidgetRef ref) async {
     final cartStore = ref.read(cartStoreProvider);
-    final isDeleted = await showDeleteAccountSheet(
+    final isDeleted = await showConfirmSheet(
       context,
-      onDelete: ref.read(authProvider.notifier).deleteAccount,
+      title: '¿Eliminar tu cuenta?',
+      message:
+          'Perderás tu cuenta, tus datos y tu historial de pedidos. '
+          'No podrás deshacerlo.',
+      confirmLabel: 'Eliminar mi cuenta',
+      isDanger: true,
+      onConfirm: ref.read(authProvider.notifier).deleteAccount,
     );
     if (!isDeleted) return;
     cartStore.write(const SavedCart());
@@ -36,9 +42,16 @@ class ProfileScreen extends ConsumerWidget {
     ToastManager.show('Eliminamos tu cuenta');
   }
 
-  void _logout(BuildContext context, WidgetRef ref) {
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
     final auth = ref.read(authProvider.notifier);
     final cartStore = ref.read(cartStoreProvider);
+    final isSure = await showConfirmSheet(
+      context,
+      title: '¿Cerrar tu sesión?',
+      message: 'Podrás ingresar otra vez cuando quieras.',
+      confirmLabel: 'Cerrar sesión',
+    );
+    if (!isSure || !context.mounted) return;
     context.go(Routes.welcome);
     auth.logout();
     cartStore.write(const SavedCart());

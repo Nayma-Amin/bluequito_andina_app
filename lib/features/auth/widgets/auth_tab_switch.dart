@@ -29,10 +29,13 @@ class AuthTabSwitch extends StatelessWidget {
               color: selected ? Colors.white : Colors.transparent,
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Text(
-              label,
-              style: AppTextStyles.label.copyWith(
-                color: selected ? AppTheme.navy : Colors.white,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: AppTextStyles.label.copyWith(
+                  color: selected ? AppTheme.navy : Colors.white,
+                ),
               ),
             ),
           ),

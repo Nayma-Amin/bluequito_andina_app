@@ -49,7 +49,7 @@ void main() {
       });
     });
     final response = await caller.getRequest(
-      '/products',
+      AppUrls.products,
       query: {'search': 'corazón'},
     );
     expect(sent.url.path, '/api/v1/products');
@@ -66,7 +66,7 @@ void main() {
       sent = request;
       return json(200, {'success': true, 'data': null});
     });
-    await caller.patchRequest('/me', body: {'name': 'María'});
+    await caller.patchRequest(AppUrls.me, body: {'name': 'María'});
     expect(sent.method, 'PATCH');
     expect(sent.headers['Authorization'], 'Bearer abc');
     expect(jsonDecode(sent.body), {'name': 'María'});
@@ -83,20 +83,23 @@ void main() {
       }),
     );
     await expectLater(
-      caller.postRequest('/auth/register', body: {}),
+      caller.postRequest(AppUrls.register, body: {}),
       failsWith('EMAIL_TAKEN', field: 'email'),
     );
   });
 
   test('an answer that is not from the API is a server error', () async {
     final caller = callerWith((_) async => http.Response('<html>', 502));
-    await expectLater(caller.getRequest('/home'), failsWith('SERVER_ERROR'));
+    await expectLater(
+      caller.getRequest(AppUrls.home),
+      failsWith('SERVER_ERROR'),
+    );
   });
 
   test('no internet has its own error', () async {
     final caller = callerWith((_) async => throw http.ClientException('off'));
     await expectLater(
-      caller.getRequest('/home'),
+      caller.getRequest(AppUrls.home),
       failsWith(ApiException.noConnection),
     );
   });
@@ -106,7 +109,10 @@ void main() {
     final caller = callerWith(
       (_) async => json(401, {'success': false, 'code': 'SESSION_ENDED'}),
     );
-    await expectLater(caller.getRequest('/me'), failsWith('SESSION_ENDED'));
+    await expectLater(
+      caller.getRequest(AppUrls.me),
+      failsWith('SESSION_ENDED'),
+    );
     expect(session.token, isNull);
   });
 
@@ -116,7 +122,7 @@ void main() {
       (_) async => json(401, {'success': false, 'code': 'LOGIN_FAILED'}),
     );
     await expectLater(
-      caller.postRequest('/auth/login', body: {}),
+      caller.postRequest(AppUrls.login, body: {}),
       failsWith('LOGIN_FAILED'),
     );
     expect(session.token, 'abc');
@@ -129,20 +135,10 @@ void main() {
     expect(reopened.token, 'abc');
   });
 
-  test('only test builds can use http', () {
-    const address = 'http://localhost:5001';
-    expect(
-      () => AppUrls.checkServer(address: address, isRelease: true),
-      throwsStateError,
-    );
-    AppUrls.checkServer(address: address, isRelease: false);
-    AppUrls.checkServer(address: 'https://api.ejemplo.com', isRelease: true);
-  });
-
   test('photos from the API get its address', () {
     expect(
       AppUrls.fileUrl('/uploads/a.png'),
-      '${AppUrls.server}/uploads/a.png',
+      '${AppUrls.fileBaseUrl}/uploads/a.png',
     );
     expect(AppUrls.fileUrl('https://x.com/a.png'), 'https://x.com/a.png');
   });

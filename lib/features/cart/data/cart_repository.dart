@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_response.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/features/cart/model/cart.dart';
@@ -21,15 +22,19 @@ class CartRepository {
   static const _channel = {'channel': 'app'};
 
   Future<Cart> get() async =>
-      _read(await _api.getRequest('/cart', query: _channel));
+      _read(await _api.getRequest(AppUrls.cart, query: _channel));
 
   Future<Cart> save(List<CartLine> lines) async => _read(
-    await _api.putRequest('/cart', query: _channel, body: _body(lines)),
+    await _api.putRequest(AppUrls.cart, query: _channel, body: _body(lines)),
   );
 
   /// Joins what they added as a visitor with the cart of their account.
   Future<Cart> merge(List<CartLine> lines) async => _read(
-    await _api.postRequest('/cart/merge', query: _channel, body: _body(lines)),
+    await _api.postRequest(
+      AppUrls.mergeCart,
+      query: _channel,
+      body: _body(lines),
+    ),
   );
 
   /// A product that andina hid isn't in the answer.

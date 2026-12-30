@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
@@ -147,7 +148,7 @@ void main() {
     await logIn(app);
     expect(app.read(isGuestProvider), isFalse);
     await expectLater(
-      app.read(networkCallerProvider).getRequest('/orders'),
+      app.read(networkCallerProvider).getRequest(AppUrls.orders),
       throwsA(isA<ApiException>()),
     );
     expect(app.read(isGuestProvider), isTrue);

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/model/product_category.dart';
@@ -17,7 +18,7 @@ class ProductRepository {
 
   Future<ProductPage> search(ProductFilter filter, {int page = 1}) async {
     final response = await _api.getRequest(
-      '/products',
+      AppUrls.products,
       query: {..._channel, ...filter.toQuery(), 'page': '$page'},
     );
     final products = Product.listFromJson(response.data);
@@ -25,7 +26,10 @@ class ProductRepository {
   }
 
   Future<Product> get(String id) async {
-    final response = await _api.getRequest('/products/$id', query: _channel);
+    final response = await _api.getRequest(
+      AppUrls.product(id),
+      query: _channel,
+    );
     return Product.fromJson(response.data as Map<String, dynamic>);
   }
 
@@ -36,7 +40,7 @@ class ProductRepository {
     final products = <Product>[];
     for (var start = 0; start < ids.length; start += pageSize) {
       final response = await _api.getRequest(
-        '/products',
+        AppUrls.products,
         query: {..._channel, 'ids': ids.skip(start).take(pageSize).join(',')},
       );
       products.addAll(Product.listFromJson(response.data));
@@ -45,7 +49,7 @@ class ProductRepository {
   }
 
   Future<List<ProductCategory>> categories() async {
-    final response = await _api.getRequest('/categories', query: _channel);
+    final response = await _api.getRequest(AppUrls.categories, query: _channel);
     return [
       for (final json in response.data as List)
         ProductCategory.fromJson(json as Map<String, dynamic>),

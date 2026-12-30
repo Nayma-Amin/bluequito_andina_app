@@ -1,28 +1,55 @@
-import 'package:flutter/foundation.dart';
-
-/// Addresses of the andina API.
+/// andina API endpoints.
+///
+/// Swagger: https://andina-api.103-161-9-21.sslip.io/api-docs
 class AppUrls {
   AppUrls._();
 
-  /// Set with `flutter run --dart-define=API_URL=<address>`.
-  static const String server = String.fromEnvironment(
-    'API_URL',
-    defaultValue: 'http://localhost:5001',
-  );
+  // TODO(api): switch to the client's server once it is ready.
+  /// The team's test server. For the API on this computer, change it to
+  /// 'http://localhost:5001'. Photos (e.g. `/uploads/...`) are served from
+  /// here, not from /api/v1.
+  static const String fileBaseUrl = 'https://andina-api.103-161-9-21.sslip.io';
 
-  static const String baseUrl = '$server/api/v1';
+  static const String baseUrl = '$fileBaseUrl/api/v1';
 
-  /// Photos saved by the API start with "/" and need its address in front.
   static String fileUrl(String path) =>
-      path.startsWith('/') ? '$server$path' : path;
+      path.startsWith('http') ? path : '$fileBaseUrl$path';
 
-  /// Plain http is only for testing. A build for the stores needs https.
-  static void checkServer({
-    String address = server,
-    bool isRelease = kReleaseMode,
-  }) {
-    if (isRelease && !address.startsWith('https://')) {
-      throw StateError('API_URL must start with https:// in a release build');
-    }
-  }
+  // ── Auth ────────────────────────────────────────────────────────────
+  static const String register = '$baseUrl/auth/register';
+  static const String login = '$baseUrl/auth/login';
+  static const String logout = '$baseUrl/auth/logout';
+  static const String forgotPassword = '$baseUrl/auth/forgot-password';
+  static const String resetPassword = '$baseUrl/auth/reset-password';
+
+  // ── User ────────────────────────────────────────────────────────────
+  static const String me = '$baseUrl/me';
+
+  // ── Shop ────────────────────────────────────────────────────────────
+  static const String home = '$baseUrl/home';
+  static const String categories = '$baseUrl/categories';
+  static const String products = '$baseUrl/products';
+  static String product(String id) => '$baseUrl/products/$id';
+
+  // ── Cart ────────────────────────────────────────────────────────────
+  static const String cart = '$baseUrl/cart';
+  static const String mergeCart = '$baseUrl/cart/merge';
+
+  // ── Checkout ────────────────────────────────────────────────────────
+  static const String checkout = '$baseUrl/checkout';
+  static String checkoutById(String id) => '$baseUrl/checkout/$id';
+
+  /// Only while testing.
+  static String testPayment(String id) => '$baseUrl/checkout/$id/test-payment';
+
+  // ── Orders ──────────────────────────────────────────────────────────
+  static const String orders = '$baseUrl/orders';
+  static String order(String number) => '$baseUrl/orders/$number';
+
+  // ── Notifications ───────────────────────────────────────────────────
+  static const String notifications = '$baseUrl/notifications';
+
+  // ── Settings ────────────────────────────────────────────────────────
+  /// Delivery cost, WhatsApp number and legal texts.
+  static const String settings = '$baseUrl/settings';
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/common/paged_list.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
@@ -11,7 +12,10 @@ class OrderRepository {
 
   /// Newest first.
   Future<ListPage<Order>> list(int page) async {
-    final response = await _api.getRequest('/orders', query: {'page': '$page'});
+    final response = await _api.getRequest(
+      AppUrls.orders,
+      query: {'page': '$page'},
+    );
     final items = [
       for (final json in response.data as List)
         Order.fromJson(json as Map<String, dynamic>),
@@ -20,7 +24,7 @@ class OrderRepository {
   }
 
   Future<Order> get(String number) async {
-    final response = await _api.getRequest('/orders/$number');
+    final response = await _api.getRequest(AppUrls.order(number));
     return Order.fromJson(response.data as Map<String, dynamic>);
   }
 }

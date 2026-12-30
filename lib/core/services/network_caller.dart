@@ -13,6 +13,8 @@ import 'package:http/http.dart' as http;
 
 /// Calls the andina API. Every failure is an [ApiException].
 ///
+/// The addresses are in [AppUrls].
+///
 /// What is sent is never logged: it has passwords and the login. Answers are
 /// printed only while testing, by [logAnswer].
 class NetworkCaller {
@@ -23,37 +25,37 @@ class NetworkCaller {
   final http.Client client;
   final SessionStore session;
 
-  Future<ApiResponse> getRequest(String path, {Map<String, String>? query}) =>
-      _send('GET', path, query: query);
+  Future<ApiResponse> getRequest(String url, {Map<String, String>? query}) =>
+      _send('GET', url, query: query);
 
   Future<ApiResponse> postRequest(
-    String path, {
+    String url, {
     Map<String, String>? query,
     Map<String, dynamic>? body,
-  }) => _send('POST', path, query: query, body: body);
+  }) => _send('POST', url, query: query, body: body);
 
   Future<ApiResponse> putRequest(
-    String path, {
+    String url, {
     Map<String, String>? query,
     Map<String, dynamic>? body,
-  }) => _send('PUT', path, query: query, body: body);
+  }) => _send('PUT', url, query: query, body: body);
 
-  Future<ApiResponse> patchRequest(String path, {Map<String, dynamic>? body}) =>
-      _send('PATCH', path, body: body);
+  Future<ApiResponse> patchRequest(String url, {Map<String, dynamic>? body}) =>
+      _send('PATCH', url, body: body);
 
-  Future<ApiResponse> deleteRequest(String path) => _send('DELETE', path);
+  Future<ApiResponse> deleteRequest(String url) => _send('DELETE', url);
 
   Future<ApiResponse> _send(
     String method,
-    String path, {
+    String url, {
     Map<String, String>? query,
     Map<String, dynamic>? body,
   }) async {
     final token = session.token;
-    final url = Uri.parse(
-      '${AppUrls.baseUrl}$path',
-    ).replace(queryParameters: query);
-    final request = http.Request(method, url);
+    final request = http.Request(
+      method,
+      Uri.parse(url).replace(queryParameters: query),
+    );
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
@@ -91,7 +93,7 @@ class NetworkCaller {
   /// Says why in the debug console. Never the body or the login.
   ApiException _noConnection(Object error) {
     if (kDebugMode) {
-      debugPrint('Can\'t reach the API at ${AppUrls.server}: $error');
+      debugPrint('Can\'t reach the API at ${AppUrls.fileBaseUrl}: $error');
     }
     return const ApiException(ApiException.noConnection);
   }
@@ -116,7 +118,7 @@ class NetworkCaller {
     }
     if (json case {'code': final String code}) {
       final field = switch (json['errorMessages']) {
-        [{'path': final String path}, ...] when path.isNotEmpty => path,
+        [{'path': final String url}, ...] when path.isNotEmpty => path,
         _ => null,
       };
       throw ApiException(code, field: field);

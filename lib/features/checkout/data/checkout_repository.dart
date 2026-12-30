@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/constants/api_urls.dart';
 import 'package:bluequito_andina_app/core/models/api_response.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 
@@ -16,14 +17,14 @@ class CheckoutRepository {
   /// checkout that wasn't paid. [total] is the one they saw.
   Future<String> start(double total) async {
     final response = await _api.postRequest(
-      '/checkout',
+      AppUrls.checkout,
       body: {'channel': 'app', 'expectedTotal': total},
     );
     return (response.data as Map<String, dynamic>)['id'] as String;
   }
 
   Future<CheckoutAnswer> get(String id) async =>
-      _read(await _api.getRequest('/checkout/$id'));
+      _read(await _api.getRequest(AppUrls.checkoutById(id)));
 
   /// Only while testing. The card is never sent.
   Future<CheckoutAnswer> testPayment(
@@ -31,7 +32,7 @@ class CheckoutRepository {
     required bool approved,
   }) async => _read(
     await _api.postRequest(
-      '/checkout/$id/test-payment',
+      AppUrls.testPayment(id),
       body: {'approved': approved},
     ),
   );

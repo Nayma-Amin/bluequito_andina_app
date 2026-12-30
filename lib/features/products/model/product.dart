@@ -9,6 +9,8 @@ class Product {
     required this.price,
     required this.images,
     required this.description,
+    this.benefits = const [],
+    this.usage = '',
     this.code,
     this.oldPrice,
     this.stock = 0,
@@ -32,6 +34,8 @@ class Product {
       oldPrice: offerPrice == null ? null : normalPrice,
       images: (json['images'] as List).cast<String>(),
       description: json['description'] as String,
+      benefits: _linesOf(json['benefits'] as String? ?? ''),
+      usage: json['usage'] as String? ?? '',
       stock: json['stock'] as int,
       isFeatured: json['featured'] as bool,
     );
@@ -40,6 +44,15 @@ class Product {
   static List<Product> listFromJson(dynamic json) => [
     for (final item in json as List)
       Product.fromJson(item as Map<String, dynamic>),
+  ];
+
+  /// The panel has one benefit on each line. Some people start them with a
+  /// dash.
+  static List<String> _linesOf(String text) => [
+    for (final line in text.split('\n'))
+      if (line.replaceFirst(RegExp(r'^\s*[-•*]\s*'), '').trim()
+          case final benefit when benefit.isNotEmpty)
+        benefit,
   ];
 
   final String id;
@@ -59,6 +72,10 @@ class Product {
   /// The first photo is the main one.
   final List<String> images;
   final String description;
+  final List<String> benefits;
+
+  /// How to take or use it.
+  final String usage;
   final int stock;
 
   final bool isFeatured;

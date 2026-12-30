@@ -17,12 +17,13 @@ import 'package:bluequito_andina_app/core/constants/asset_const.dart';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
-import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/providers/add_to_cart.dart';
 import 'package:bluequito_andina_app/features/cart/presentation/widgets/cart_panel.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
 import 'package:bluequito_andina_app/features/products/presentation/providers/products_provider.dart';
+import 'package:bluequito_andina_app/features/products/presentation/widgets/photo_thumbs.dart';
+import 'package:bluequito_andina_app/features/products/presentation/widgets/product_texts.dart';
 import 'package:bluequito_andina_app/features/settings/presentation/open_whatsapp.dart';
 
 /// Screen 5. Product detail.
@@ -40,9 +41,22 @@ class ProductDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
+  final _photos = PageController();
   int _quantity = 1;
   int _photo = 0;
   bool _isAdding = false;
+
+  void _showPhoto(int index) => _photos.animateToPage(
+    index,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+  );
+
+  @override
+  void dispose() {
+    _photos.dispose();
+    super.dispose();
+  }
 
   Future<void> _add(Product product, int quantity) async {
     setState(() => _isAdding = true);
@@ -113,6 +127,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           bottom: 0,
                           height: heroHeight * .76,
                           child: PageView(
+                            controller: _photos,
                             onPageChanged: (i) => setState(() => _photo = i),
                             children: [
                               for (final image in images)
@@ -151,7 +166,11 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                     ),
                   ),
                   if (product.images.length > 1)
-                    _PhotoDots(count: product.images.length, current: _photo),
+                    PhotoThumbs(
+                      images: product.images,
+                      current: _photo,
+                      onTap: _showPhoto,
+                    ),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
                     child: Column(
@@ -178,11 +197,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        Text(
-                          product.description,
-                          style: AppTextStyles.bodyMedium.copyWith(height: 1.5),
-                        ),
+                        const SizedBox(height: 18),
+                        ProductTexts(product: product),
                       ],
                     ),
                   ),
@@ -263,40 +279,6 @@ class _Loading extends StatelessWidget {
           SizedBox(height: 14),
           LoadingShape(height: 90),
         ],
-      ),
-    );
-  }
-}
-
-/// Shows which photo is open. The customer swipes to see the others.
-class _PhotoDots extends StatelessWidget {
-  const _PhotoDots({required this.count, required this.current});
-
-  final int count;
-  final int current;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Foto ${current + 1} de $count',
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < count; i++)
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: i == current ? 22 : 8,
-                height: 8,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: i == current ? AppTheme.gold : AppTheme.outline,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }

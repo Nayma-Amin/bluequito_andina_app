@@ -71,6 +71,17 @@ void main() {
     expect(offer.offerPercent, 20);
   });
 
+  test('each line of the benefits is one benefit', () {
+    expect(Product.fromJson(_product(1)).benefits, isEmpty);
+    final product = Product.fromJson({
+      ..._product(1),
+      'benefits': '- Sin azúcar\n\n  Fácil de tomar \n• Con B-12',
+      'usage': 'Dos al día.',
+    });
+    expect(product.benefits, ['Sin azúcar', 'Fácil de tomar', 'Con B-12']);
+    expect(product.usage, 'Dos al día.');
+  });
+
   test('sends the search and all the filters to the API', () async {
     late Uri sent;
     final app = appWith((request) async {

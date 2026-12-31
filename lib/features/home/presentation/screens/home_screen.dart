@@ -14,11 +14,12 @@ import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
 import 'package:bluequito_andina_app/features/home/model/home_content.dart';
 import 'package:bluequito_andina_app/features/home/presentation/providers/home_provider.dart';
+import 'package:bluequito_andina_app/features/home/presentation/widgets/banner_carousel.dart';
 import 'package:bluequito_andina_app/features/home/presentation/widgets/offer_banner.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/products/presentation/widgets/product_grid.dart';
 
-/// Screen 2. Home with the active banner and the featured products.
+/// Screen 2. Home with the active banners and the featured products.
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
@@ -104,13 +105,12 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final banner = content.banner;
     return Column(
       children: [
-        if (banner != null)
-          OfferBanner(
-            banner: banner,
-            onTap: () => context.push(
+        if (content.banners.isNotEmpty)
+          BannerCarousel(
+            banners: content.banners,
+            onTap: (banner) => context.push(
               Routes.productDetail(banner.product.id),
               extra: banner.product,
             ),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bluequito_andina_app/core/models/api_exception.dart';
 import 'package:bluequito_andina_app/core/services/network_caller.dart';
 import 'package:bluequito_andina_app/core/services/session_store.dart';
+import 'package:bluequito_andina_app/features/home/model/banner_color.dart';
 import 'package:bluequito_andina_app/features/home/presentation/providers/home_provider.dart';
 import 'package:bluequito_andina_app/features/products/data/product_repository.dart';
 import 'package:bluequito_andina_app/features/products/model/product.dart';
@@ -151,27 +152,32 @@ void main() {
     expect(list.read().error, isA<ApiException>());
   });
 
-  test('Home works with and without an active banner', () async {
-    final banner = <String, dynamic>{
-      'id': 'b1',
-      'title': 'Conoce el café',
+  test('Home has the banners in order, with their color', () async {
+    Map<String, dynamic> banner(int product, String color) => {
+      'id': 'b$product',
+      'title': 'Banner $product',
       'subtitle': '',
-      'product': _product(7),
+      'color': color,
+      'product': _product(product),
     };
-    var hasBanner = true;
+    var banners = [banner(7, 'pink'), banner(3, 'a new one')];
     final app = appWith(
       (_) async => _ok({
-        'banner': hasBanner ? banner : null,
+        'banners': banners,
         'featured': [_product(1)],
       }),
     );
     final first = await app.read(homeProvider.future);
-    expect(first.banner?.product.id, '7');
+    expect(first.banners.map((b) => b.product.id), ['7', '3']);
+    expect(first.banners.map((b) => b.color), [
+      BannerColor.pink,
+      BannerColor.blue,
+    ]);
     expect(first.featured.single.name, 'Producto 1');
 
-    hasBanner = false;
+    banners = [];
     app.invalidate(homeProvider);
-    expect((await app.read(homeProvider.future)).banner, isNull);
+    expect((await app.read(homeProvider.future)).banners, isEmpty);
   });
 
   test('a hidden product answers NOT_FOUND', () async {

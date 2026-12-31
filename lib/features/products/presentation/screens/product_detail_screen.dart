@@ -7,6 +7,7 @@ import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/cover_curve.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
+import 'package:bluequito_andina_app/core/common/discount_badge.dart';
 import 'package:bluequito_andina_app/core/common/price_tag.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
@@ -306,20 +307,28 @@ class _Price extends StatelessWidget {
         ),
         if (oldPrice != null)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Text.rich(
-              TextSpan(
-                text: 'Antes ',
-                children: [
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                DiscountBadge(percent: product.discount),
+                Text.rich(
                   TextSpan(
-                    text: Formatters.price(oldPrice),
-                    style: const TextStyle(
-                      decoration: TextDecoration.lineThrough,
-                    ),
+                    text: 'Antes ',
+                    children: [
+                      TextSpan(
+                        text: Formatters.price(oldPrice),
+                        style: const TextStyle(
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              style: AppTextStyles.bodySmall,
+                  style: AppTextStyles.bodySmall,
+                ),
+              ],
             ),
           ),
       ],

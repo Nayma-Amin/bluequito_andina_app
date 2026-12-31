@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bluequito_andina_app/core/common/discount_badge.dart';
 import 'package:bluequito_andina_app/core/common/price_text.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/common/quantity_stepper.dart';
@@ -33,10 +34,23 @@ class CartItemTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Row(
         children: [
-          ProductThumb(
-            path: product.image,
-            size: isCompact ? 74 : 102,
-            height: isCompact ? 86 : 116,
+          Stack(
+            children: [
+              ProductThumb(
+                path: product.image,
+                size: isCompact ? 74 : 102,
+                height: isCompact ? 86 : 116,
+              ),
+              if (product.isOnOffer)
+                Positioned(
+                  right: 5,
+                  top: 5,
+                  child: DiscountBadge(
+                    percent: product.discount,
+                    fontSize: isCompact ? 11 : 12,
+                  ),
+                ),
+            ],
           ),
           SizedBox(width: isCompact ? 10 : 14),
           Expanded(

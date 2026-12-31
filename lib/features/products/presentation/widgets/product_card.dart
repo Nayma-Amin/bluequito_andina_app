@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bluequito_andina_app/core/common/discount_badge.dart';
 import 'package:bluequito_andina_app/core/common/price_tag.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
@@ -41,7 +42,7 @@ class ProductCard extends ConsumerWidget {
                     Positioned(
                       right: 0,
                       top: 0,
-                      child: _OfferBadge(percent: product.offerPercent),
+                      child: DiscountBadge(percent: product.discount),
                     ),
                 ],
               ),
@@ -80,27 +81,6 @@ class ProductCard extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _OfferBadge extends StatelessWidget {
-  const _OfferBadge({required this.percent});
-
-  final int percent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: AppTheme.gold,
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Text(
-        '-$percent%',
-        style: AppTextStyles.label.copyWith(fontSize: 13),
       ),
     );
   }

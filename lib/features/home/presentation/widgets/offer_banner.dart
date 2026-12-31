@@ -24,7 +24,7 @@ class OfferBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = banner.color;
-    final discount = banner.product.offerPercent;
+    final discount = banner.product.discount;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: GestureDetector(
@@ -136,7 +136,7 @@ class OfferBanner extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         PrimaryButton(
-          label: 'Ver oferta',
+          label: banner.product.isOnOffer ? 'Ver oferta' : 'Ver producto',
           height: 42,
           foreground: banner.color.dark,
           onTap: onTap,

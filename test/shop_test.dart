@@ -17,7 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-Map<String, dynamic> _product(int number, {double? offerPrice}) => {
+Map<String, dynamic> _product(
+  int number, {
+  double? offerPrice,
+  int discount = 0,
+}) => {
   'id': '$number',
   'name': 'Producto $number',
   'code': '',
@@ -25,6 +29,7 @@ Map<String, dynamic> _product(int number, {double? offerPrice}) => {
   'category': {'id': 'c1', 'name': 'Vitaminas'},
   'price': 35,
   'offerPrice': offerPrice,
+  'discount': discount,
   'stock': 4,
   'images': <String>[],
   'description': '',
@@ -66,10 +71,11 @@ void main() {
     expect(normal.code, isNull);
     expect(normal.image, isNull);
 
-    final offer = Product.fromJson(_product(1, offerPrice: 28));
+    final offer = Product.fromJson(_product(1, offerPrice: 28, discount: 20));
     expect(offer.price, 28);
     expect(offer.oldPrice, 35);
-    expect(offer.offerPercent, 20);
+    expect(offer.isOnOffer, isTrue);
+    expect(offer.discount, 20);
   });
 
   test('each line of the benefits is one benefit', () {

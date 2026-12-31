@@ -13,6 +13,7 @@ class Product {
     this.usage = '',
     this.code,
     this.oldPrice,
+    this.discount = 0,
     this.stock = 0,
     this.isFeatured = false,
   });
@@ -32,6 +33,7 @@ class Product {
       ),
       price: offerPrice ?? normalPrice,
       oldPrice: offerPrice == null ? null : normalPrice,
+      discount: json['discount'] as int? ?? 0,
       images: (json['images'] as List).cast<String>(),
       description: json['description'] as String,
       benefits: _linesOf(json['benefits'] as String? ?? ''),
@@ -69,6 +71,9 @@ class Product {
   /// Price before the offer. Null when there is no offer.
   final double? oldPrice;
 
+  /// In percent. 0 when there is no offer.
+  final int discount;
+
   /// The first photo is the main one.
   final List<String> images;
   final String description;
@@ -86,11 +91,5 @@ class Product {
   String get fullName => code == null ? name : '$name ($code)';
 
   bool get isAvailable => stock > 0;
-  bool get isOnOffer => oldPrice != null;
-
-  /// Discount in percent. 0 when there is no offer.
-  int get offerPercent {
-    final before = oldPrice;
-    return before == null ? 0 : ((1 - price / before) * 100).round();
-  }
+  bool get isOnOffer => discount > 0;
 }

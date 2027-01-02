@@ -6,6 +6,8 @@ import 'package:bluequito_andina_app/core/common/cover_curve.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/logo_ribbon.dart';
+import 'package:bluequito_andina_app/core/common/pull_to_refresh.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/common/search_field.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -40,59 +42,69 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final topInset = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
-      body: ListView(
-        physics: const ClampingScrollPhysics(),
-        padding: EdgeInsets.only(bottom: BottomNavBar.spaceBelow(context)),
-        children: [
-          Stack(
+      body: RefreshOnReturn(
+        onReturn: () => refreshOnReturn(ref, homeProvider),
+        child: PullToRefresh(
+          edgeOffset: topInset,
+          onRefresh: () => ref.refresh(homeProvider.future),
+          child: ListView(
+            physics: PullToRefresh.physics,
+            padding: EdgeInsets.only(bottom: BottomNavBar.spaceBelow(context)),
             children: [
-              CoverPhoto(
-                curve: CoverCurve(edge: topInset + 94, lowest: topInset + 138),
+              Stack(
+                children: [
+                  CoverPhoto(
+                    curve: CoverCurve(
+                      edge: topInset + 94,
+                      lowest: topInset + 138,
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: Center(child: LogoRibbon()),
+                  ),
+                  Positioned(
+                    right: 18,
+                    top: topInset + 6,
+                    child: RoundIconButton(
+                      icon: AssetConst.bell,
+                      label: 'Notificaciones',
+                      background: Colors.white,
+                      onTap: () => context.push(Routes.notifications),
+                    ),
+                  ),
+                ],
               ),
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: Center(child: LogoRibbon()),
-              ),
-              Positioned(
-                right: 18,
-                top: topInset + 6,
-                child: RoundIconButton(
-                  icon: AssetConst.bell,
-                  label: 'Notificaciones',
-                  background: Colors.white,
-                  onTap: () => context.push(Routes.notifications),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+                child: Text(
+                  user == null
+                      ? 'Hola. ¿Qué necesitas?'
+                      : 'Hola, ${user.firstName}. ¿Qué necesitas?',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title.copyWith(fontSize: 21),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: SearchField(
+                  hint: 'Buscar productos',
+                  onTap: () => context.go(Routes.productList),
+                ),
+              ),
+              const SizedBox(height: 14),
+              AsyncContent(
+                state: ref.watch(homeProvider),
+                onRetry: () => ref.invalidate(homeProvider),
+                loading: const _LoadingHome(),
+                builder: (content) => _Content(content: content),
               ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
-            child: Text(
-              user == null
-                  ? 'Hola. ¿Qué necesitas?'
-                  : 'Hola, ${user.firstName}. ¿Qué necesitas?',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.title.copyWith(fontSize: 21),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: SearchField(
-              hint: 'Buscar productos',
-              onTap: () => context.go(Routes.productList),
-            ),
-          ),
-          const SizedBox(height: 14),
-          AsyncContent(
-            state: ref.watch(homeProvider),
-            onRetry: () => ref.invalidate(homeProvider),
-            loading: const _LoadingHome(),
-            builder: (content) => _Content(content: content),
-          ),
-        ],
+        ),
       ),
     );
   }

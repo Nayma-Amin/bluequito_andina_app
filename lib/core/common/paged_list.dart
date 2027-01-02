@@ -1,9 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:bluequito_andina_app/core/common/async_content.dart';
 import 'package:bluequito_andina_app/core/common/loading_shape.dart';
-import 'package:bluequito_andina_app/core/themes/app_themes.dart';
+import 'package:bluequito_andina_app/core/common/pull_to_refresh.dart';
 
 /// One page of a list of the API. [total] counts the items of all pages.
 typedef ListPage<T> = ({List<T> items, int total});
@@ -28,15 +30,24 @@ class PagedNotifier<T> extends StateNotifier<AsyncValue<List<T>>> {
   bool _hasMore = false;
   bool _isLoadingMore = false;
 
-  /// Starts again with the newest. When it fails, the earlier ones stay.
+  /// Loads the newest, with as many pages as there are on the screen, so they
+  /// stay where they were. When it fails, the earlier ones stay.
   Future<void> refresh() async {
     final request = ++_request;
     _isLoadingMore = false;
     try {
-      final page = await loadPage(1);
+      final shown = (state.value?.length ?? 0) / pageSize;
+      final pages = await Future.wait([
+        for (var page = 1; page <= math.max(1, shown.ceil()); page++)
+          loadPage(page),
+      ]);
       if (!mounted || request != _request) return;
-      _hasMore = page.items.length < page.total;
-      state = AsyncData(page.items);
+      final items = {
+        for (final page in pages)
+          for (final item in page.items) idOf(item): item,
+      };
+      _hasMore = items.length < pages.first.total;
+      state = AsyncData([...items.values]);
     } catch (error, stack) {
       if (!mounted || request != _request || state.hasValue) return;
       state = AsyncError(error, stack);
@@ -124,10 +135,8 @@ class PagedList<T> extends StatelessWidget {
         ],
       ),
       builder: (items) => items.isEmpty
-          ? empty
-          : RefreshIndicator(
-              color: AppTheme.navy,
-              backgroundColor: Colors.white,
+          ? PullToRefresh.filled(onRefresh: notifier.refresh, child: empty)
+          : PullToRefresh(
               onRefresh: notifier.refresh,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (scroll) {
@@ -137,7 +146,7 @@ class PagedList<T> extends StatelessWidget {
                   return false;
                 },
                 child: ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: PullToRefresh.physics,
                   padding: padding,
                   itemCount: items.length,
                   itemBuilder: (_, i) => itemBuilder(items[i]),

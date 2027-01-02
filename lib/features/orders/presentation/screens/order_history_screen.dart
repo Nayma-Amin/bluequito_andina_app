@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/paged_list.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/features/auth/controller/auth_provider.dart';
@@ -61,25 +62,28 @@ class _OrdersState extends ConsumerState<_Orders> {
 
   @override
   Widget build(BuildContext context) {
-    return PagedList(
-      state: ref.watch(ordersProvider),
-      notifier: ref.watch(ordersProvider.notifier),
-      padding: EdgeInsets.fromLTRB(
-        18,
-        14,
-        18,
-        BottomNavBar.spaceBelow(context),
-      ),
-      loadingHeight: 150,
-      empty: StatusMessage(
-        title: 'Todavía no tienes pedidos',
-        message: 'Cuando compres, aquí verás cada pedido.',
-        actionLabel: 'Ver productos',
-        onAction: () => context.go(Routes.productList),
-      ),
-      itemBuilder: (order) => OrderCard(
-        order: order,
-        onTap: () => context.go(Routes.orderStatus('${order.number}')),
+    return RefreshOnReturn(
+      onReturn: ref.read(ordersProvider.notifier).refresh,
+      child: PagedList(
+        state: ref.watch(ordersProvider),
+        notifier: ref.watch(ordersProvider.notifier),
+        padding: EdgeInsets.fromLTRB(
+          18,
+          14,
+          18,
+          BottomNavBar.spaceBelow(context),
+        ),
+        loadingHeight: 150,
+        empty: StatusMessage(
+          title: 'Todavía no tienes pedidos',
+          message: 'Cuando compres, aquí verás cada pedido.',
+          actionLabel: 'Ver productos',
+          onAction: () => context.go(Routes.productList),
+        ),
+        itemBuilder: (order) => OrderCard(
+          order: order,
+          onTap: () => context.go(Routes.orderStatus('${order.number}')),
+        ),
       ),
     );
   }

@@ -158,6 +158,61 @@ void main() {
     expect(list.read().error, isA<ApiException>());
   });
 
+  test('loads the products on the screen again, with all its pages', () async {
+    var products = [for (var i = 1; i <= 22; i++) i];
+    var isOffline = false;
+    final app = appWith((request) async {
+      if (isOffline) throw http.ClientException('off');
+      final page = int.parse(request.url.queryParameters['page']!);
+      return _ok([
+        for (final i in products.skip((page - 1) * 20).take(20)) _product(i),
+      ], total: products.length);
+    });
+    final provider = productListProvider(const ProductFilter());
+    final list = app.listen(provider, (_, _) {});
+    List<String> ids() => [
+      for (final product in list.read().products) product.id,
+    ];
+    await pumpEventQueue();
+    final notifier = app.read(provider.notifier);
+    await notifier.loadMore();
+    expect(ids(), hasLength(22));
+
+    // One was deleted in the panel, and one is new
+    products = [30, for (var i = 2; i <= 22; i++) i];
+    await notifier.refresh();
+    expect(ids(), ['30', for (var i = 2; i <= 22; i++) '$i']);
+    expect(list.read().hasMore, isFalse);
+
+    isOffline = true;
+    await expectLater(notifier.refresh(), throwsA(isA<ApiException>()));
+    expect(ids(), hasLength(22));
+    expect(list.read().error, isNull);
+
+    // Only one page is left, and it can grow again
+    isOffline = false;
+    products = [2, 3];
+    await notifier.refresh();
+    expect(ids(), ['2', '3']);
+    products = [for (var i = 1; i <= 25; i++) i];
+    final refreshing = notifier.refresh();
+    await notifier.loadMore();
+    await refreshing;
+    await pumpEventQueue();
+    expect(ids(), [for (var i = 1; i <= 25; i++) '$i']);
+  });
+
+  test('a category without products in the app is hidden', () async {
+    final app = appWith(
+      (_) async => _ok([
+        {'id': 'c1', 'name': 'Aceites', 'productCount': 0, 'image': null},
+        {'id': 'c2', 'name': 'Vitaminas', 'productCount': 2, 'image': null},
+      ]),
+    );
+    final categories = await app.read(categoriesProvider.future);
+    expect(categories.map((c) => c.name), ['Vitaminas']);
+  });
+
   test('Home has the banners in order, with their color', () async {
     Map<String, dynamic> banner(int product, String color) => {
       'id': 'b$product',
@@ -192,9 +247,7 @@ void main() {
     );
     await expectLater(
       app.read(productRepositoryProvider).get('1'),
-      throwsA(
-        isA<ApiException>().having((e) => e.code, 'code', 'NOT_FOUND'),
-      ),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', 'NOT_FOUND')),
     );
   });
 

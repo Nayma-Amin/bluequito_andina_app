@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/app_icon.dart';
+import 'package:bluequito_andina_app/core/common/async_content.dart';
 import 'package:bluequito_andina_app/core/common/cover_photo.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
+import 'package:bluequito_andina_app/core/common/pull_to_refresh.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -14,7 +17,6 @@ import 'package:bluequito_andina_app/core/router/routes.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/core/themes/app_themes.dart';
 import 'package:bluequito_andina_app/core/utils/formatters.dart';
-import 'package:bluequito_andina_app/core/utils/toast_manager.dart';
 import 'package:bluequito_andina_app/features/nav_bar/presentation/screens/bottom_nav_bar.dart';
 import 'package:bluequito_andina_app/features/orders/model/order.dart';
 import 'package:bluequito_andina_app/features/orders/presentation/providers/orders_provider.dart';
@@ -46,7 +48,13 @@ class OrderStatusScreen extends ConsumerWidget {
             ?.where((order) => '${order.number}' == number)
             .firstOrNull;
     if (order != null) {
-      return _OrderView(order: order, onRefresh: () => _refresh(ref));
+      return RefreshOnReturn(
+        onReturn: () => refreshOnReturn(ref, orderProvider(number)),
+        child: _OrderView(
+          order: order,
+          onRefresh: () => ref.refresh(orderProvider(number).future),
+        ),
+      );
     }
     return Scaffold(
       body: SafeArea(
@@ -80,15 +88,6 @@ class OrderStatusScreen extends ConsumerWidget {
       ),
     );
   }
-
-  Future<void> _refresh(WidgetRef ref) async {
-    try {
-      ref.invalidate(orderProvider(number));
-      await ref.read(orderProvider(number).future);
-    } on ApiException catch (error) {
-      ToastManager.show(error.message);
-    }
-  }
 }
 
 class _OrderView extends StatelessWidget {
@@ -102,15 +101,11 @@ class _OrderView extends StatelessWidget {
     final cancelledOn = order.cancelledOn;
 
     return Scaffold(
-      body: RefreshIndicator(
-        color: AppTheme.navy,
-        backgroundColor: Colors.white,
+      body: PullToRefresh(
         edgeOffset: MediaQuery.paddingOf(context).top,
         onRefresh: onRefresh,
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: ClampingScrollPhysics(),
-          ),
+          physics: PullToRefresh.physics,
           child: ColoredBox(
             color: AppTheme.navy,
             child: Column(

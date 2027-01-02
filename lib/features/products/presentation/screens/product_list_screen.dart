@@ -2,8 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bluequito_andina_app/core/common/async_content.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
+import 'package:bluequito_andina_app/core/common/pull_to_refresh.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/common/search_field.dart';
 import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
@@ -44,6 +47,12 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
     setState(() => _filter = const ProductFilter());
   }
 
+  void _refresh() {
+    refreshOnReturn(ref, categoriesProvider);
+    // Without internet, the products they already see stay
+    ref.read(productListProvider(_filter).notifier).refresh().ignore();
+  }
+
   @override
   void dispose() {
     _typing?.cancel();
@@ -59,32 +68,35 @@ class _ProductListScreenState extends ConsumerState<ProductListScreen> {
         .firstOrNull;
 
     return Scaffold(
-      body: Column(
-        children: [
-          NavyAppBar(title: category?.name ?? 'Productos'),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-            child: SearchField(
-              hint: 'Buscar productos',
-              controller: _searchCtrl,
-              maxLength: ProductFilter.maxSearchLength,
-              onChanged: _search,
+      body: RefreshOnReturn(
+        onReturn: _refresh,
+        child: Column(
+          children: [
+            NavyAppBar(title: category?.name ?? 'Productos'),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+              child: SearchField(
+                hint: 'Buscar productos',
+                controller: _searchCtrl,
+                maxLength: ProductFilter.maxSearchLength,
+                onChanged: _search,
+              ),
             ),
-          ),
-          ProductFilterChips(
-            filter: _filter,
-            categories: categories,
-            onChanged: (filter) => setState(() => _filter = filter),
-          ),
-          Expanded(
-            child: _Results(
-              // A new search starts at the top
-              key: ValueKey(_filter),
+            ProductFilterChips(
               filter: _filter,
-              onShowAll: _clear,
+              categories: categories,
+              onChanged: (filter) => setState(() => _filter = filter),
             ),
-          ),
-        ],
+            Expanded(
+              child: _Results(
+                // A new search starts at the top
+                key: ValueKey(_filter),
+                filter: _filter,
+                onShowAll: _clear,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -104,7 +116,9 @@ class _Results extends ConsumerWidget {
     final provider = productListProvider(filter);
     final state = ref.watch(provider);
     final products = state.products;
-    final loadMore = ref.read(provider.notifier).loadMore;
+    final notifier = ref.read(provider.notifier);
+    final loadMore = notifier.loadMore;
+    final refresh = notifier.refresh;
 
     if (products.isEmpty) {
       if (state.isLoading) {
@@ -116,43 +130,52 @@ class _Results extends ConsumerWidget {
       if (state.error case final error?) {
         return StatusMessage.error(error, onRetry: loadMore);
       }
-      return StatusMessage(
-        title: 'No encontramos productos',
-        message: 'Prueba con otra palabra o quita los filtros.',
-        actionLabel: 'Ver todos',
-        onAction: onShowAll,
+      return PullToRefresh.filled(
+        onRefresh: refresh,
+        child: StatusMessage(
+          title: 'No encontramos productos',
+          message: 'Prueba con otra palabra o quita los filtros.',
+          actionLabel: 'Ver todos',
+          onAction: onShowAll,
+        ),
       );
     }
 
     final rows = ProductRow.countFor(products);
-    return NotificationListener<ScrollNotification>(
-      onNotification: (scroll) {
-        if (scroll.metrics.extentAfter < _loadBefore && state.error == null) {
-          loadMore();
-        }
-        return false;
-      },
-      child: ListView.builder(
-        padding: EdgeInsets.only(
-          top: 12,
-          bottom: BottomNavBar.spaceBelow(context),
-        ),
-        itemCount: rows + 2,
-        itemBuilder: (_, index) {
-          if (index == 0) {
-            return Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-              child: Text(
-                state.total == 1 ? '1 resultado' : '${state.total} resultados',
-                style: AppTextStyles.bodySmall,
-              ),
-            );
+    return PullToRefresh(
+      onRefresh: refresh,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (scroll) {
+          if (scroll.metrics.extentAfter < _loadBefore && state.error == null) {
+            loadMore();
           }
-          if (index <= rows) {
-            return ProductRow(products: products, row: index - 1);
-          }
-          return _ListEnd(state: state, onRetry: loadMore);
+          return false;
         },
+        child: ListView.builder(
+          physics: PullToRefresh.physics,
+          padding: EdgeInsets.only(
+            top: 12,
+            bottom: BottomNavBar.spaceBelow(context),
+          ),
+          itemCount: rows + 2,
+          itemBuilder: (_, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+                child: Text(
+                  state.total == 1
+                      ? '1 resultado'
+                      : '${state.total} resultados',
+                  style: AppTextStyles.bodySmall,
+                ),
+              );
+            }
+            if (index <= rows) {
+              return ProductRow(products: products, row: index - 1);
+            }
+            return _ListEnd(state: state, onRetry: loadMore);
+          },
+        ),
       ),
     );
   }

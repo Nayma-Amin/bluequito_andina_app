@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/paged_list.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/themes/app_style.dart';
 import 'package:bluequito_andina_app/features/notifications/model/app_notification.dart';
 import 'package:bluequito_andina_app/features/notifications/presentation/providers/notifications_provider.dart';
@@ -40,25 +41,28 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         children: [
           const NavyAppBar(title: 'Notificaciones'),
           Expanded(
-            child: PagedList(
-              state: ref.watch(notificationsProvider),
-              notifier: ref.watch(notificationsProvider.notifier),
-              padding: EdgeInsets.fromLTRB(
-                18,
-                18,
-                18,
-                MediaQuery.paddingOf(context).bottom + 16,
-              ),
-              loadingHeight: 80,
-              empty: Center(
-                child: Text(
-                  'No tienes avisos nuevos',
-                  style: AppTextStyles.bodyLarge,
+            child: RefreshOnReturn(
+              onReturn: ref.read(notificationsProvider.notifier).refresh,
+              child: PagedList(
+                state: ref.watch(notificationsProvider),
+                notifier: ref.watch(notificationsProvider.notifier),
+                padding: EdgeInsets.fromLTRB(
+                  18,
+                  18,
+                  18,
+                  MediaQuery.paddingOf(context).bottom + 16,
                 ),
-              ),
-              itemBuilder: (notification) => NotificationCard(
-                notification: notification,
-                onTap: () => _open(notification),
+                loadingHeight: 80,
+                empty: Center(
+                  child: Text(
+                    'No tienes avisos nuevos',
+                    style: AppTextStyles.bodyLarge,
+                  ),
+                ),
+                itemBuilder: (notification) => NotificationCard(
+                  notification: notification,
+                  onTap: () => _open(notification),
+                ),
               ),
             ),
           ),

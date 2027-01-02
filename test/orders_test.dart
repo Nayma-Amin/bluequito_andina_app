@@ -120,6 +120,10 @@ void main() {
     expect(numbers(app), hasLength(20));
     await Future.wait([orders.loadMore(), orders.loadMore()]);
     expect(numbers(app), [for (var i = 1022; i > 1000; i--) i]);
+
+    // Loading them again keeps both pages
+    await orders.refresh();
+    expect(numbers(app), [for (var i = 1022; i > 1000; i--) i]);
   });
 
   test('the list stays without internet, and shows a new status', () async {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bluequito_andina_app/core/common/async_content.dart';
 import 'package:bluequito_andina_app/core/common/custom_app_bar.dart';
 import 'package:bluequito_andina_app/core/common/loading_shape.dart';
 import 'package:bluequito_andina_app/core/common/cover_curve.dart';
@@ -11,7 +12,9 @@ import 'package:bluequito_andina_app/core/common/discount_badge.dart';
 import 'package:bluequito_andina_app/core/common/price_tag.dart';
 import 'package:bluequito_andina_app/core/common/primary_button.dart';
 import 'package:bluequito_andina_app/core/common/product_image.dart';
+import 'package:bluequito_andina_app/core/common/pull_to_refresh.dart';
 import 'package:bluequito_andina_app/core/common/quantity_stepper.dart';
+import 'package:bluequito_andina_app/core/common/refresh_on_return.dart';
 import 'package:bluequito_andina_app/core/common/round_icon_button.dart';
 import 'package:bluequito_andina_app/core/common/status_message.dart';
 import 'package:bluequito_andina_app/core/constants/asset_const.dart';
@@ -69,20 +72,22 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
   Widget build(BuildContext context) {
     final provider = productProvider(widget.productId);
     final state = ref.watch(provider);
-    if (state.hasError && !state.isLoading) {
+    final error = state.isLoading ? null : state.error;
+    final isGone = error is ApiException && error.code == 'NOT_FOUND';
+    // Once it was loaded, it stays when loading it again fails
+    if (error != null && (isGone || !state.hasValue)) {
       return _WithoutProduct(
-        child: switch (state.error) {
-          ApiException(code: 'NOT_FOUND') => StatusMessage(
-            title: 'Este producto ya no está disponible',
-            message: 'Mira los demás productos de andina.',
-            actionLabel: 'Ver todos',
-            onAction: () => context.go(Routes.productList),
-          ),
-          final error => StatusMessage.error(
-            error!,
-            onRetry: () => ref.invalidate(provider),
-          ),
-        },
+        child: isGone
+            ? StatusMessage(
+                title: 'Este producto ya no está disponible',
+                message: 'Mira los demás productos de andina.',
+                actionLabel: 'Ver todos',
+                onAction: () => context.go(Routes.productList),
+              )
+            : StatusMessage.error(
+                error,
+                onRetry: () => ref.invalidate(provider),
+              ),
       );
     }
     final product = state.value ?? widget.preview;
@@ -96,148 +101,153 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
       20.0,
       MediaQuery.paddingOf(context).bottom + 8,
     );
-    final heroHeight = math.max(
-      350.0,
-      MediaQuery.sizeOf(context).height * .48,
-    );
+    final heroHeight = math.max(350.0, MediaQuery.sizeOf(context).height * .48);
 
     return Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              physics: const ClampingScrollPhysics(),
-              child: Column(
-                children: [
-                  SizedBox(
-                    // The product stands a little below the gold curve.
-                    height: heroHeight + 16,
-                    child: Stack(
-                      children: [
-                        CoverPhoto(
-                          curve: CoverCurve(
-                            edge: heroHeight - 78,
-                            lowest: heroHeight - 16,
-                          ),
-                          thickness: 16,
-                          alignment: const Alignment(0, -.1),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: heroHeight * .76,
-                          child: PageView(
-                            controller: _photos,
-                            onPageChanged: (i) => setState(() => _photo = i),
-                            children: [
-                              for (final image in images)
-                                Center(
-                                  child: ProductImage(
-                                    image,
-                                    height: heroHeight * .76,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          left: 18,
-                          right: 18,
-                          top: topInset + 6,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              RoundIconButton(
-                                icon: AssetConst.back,
-                                label: 'Volver',
-                                background: Colors.white,
-                                onTap: () => goBack(context),
-                              ),
-                              RoundIconButton(
-                                icon: AssetConst.navCart,
-                                label: 'Ver carrito',
-                                background: Colors.white,
-                                onTap: () => showCartPanel(context, ref),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (product.images.length > 1)
-                    PhotoThumbs(
-                      images: product.images,
-                      current: _photo,
-                      onTap: _showPhoto,
-                    ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(product.name, style: AppTextStyles.headline),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${product.category.name}, ${product.presentation}',
-                          style: AppTextStyles.bodyMedium,
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
+      body: RefreshOnReturn(
+        onReturn: () => refreshOnReturn(ref, provider),
+        child: Column(
+          children: [
+            Expanded(
+              child: PullToRefresh(
+                edgeOffset: topInset,
+                onRefresh: () => ref.refresh(provider.future),
+                child: SingleChildScrollView(
+                  physics: PullToRefresh.physics,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        // The product stands a little below the gold curve.
+                        height: heroHeight + 16,
+                        child: Stack(
                           children: [
-                            Expanded(
-                              child: _Price(product: product),
-                            ),
-                            if (product.isAvailable)
-                              QuantityStepper(
-                                quantity: quantity,
-                                max: product.stock,
-                                onChanged: (value) =>
-                                    setState(() => _quantity = value),
+                            CoverPhoto(
+                              curve: CoverCurve(
+                                edge: heroHeight - 78,
+                                lowest: heroHeight - 16,
                               ),
+                              thickness: 16,
+                              alignment: const Alignment(0, -.1),
+                            ),
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              bottom: 0,
+                              height: heroHeight * .76,
+                              child: PageView(
+                                controller: _photos,
+                                onPageChanged: (i) =>
+                                    setState(() => _photo = i),
+                                children: [
+                                  for (final image in images)
+                                    Center(
+                                      child: ProductImage(
+                                        image,
+                                        height: heroHeight * .76,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              left: 18,
+                              right: 18,
+                              top: topInset + 6,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  RoundIconButton(
+                                    icon: AssetConst.back,
+                                    label: 'Volver',
+                                    background: Colors.white,
+                                    onTap: () => goBack(context),
+                                  ),
+                                  RoundIconButton(
+                                    icon: AssetConst.navCart,
+                                    label: 'Ver carrito',
+                                    background: Colors.white,
+                                    onTap: () => showCartPanel(context, ref),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                        const SizedBox(height: 18),
-                        ProductTexts(product: product),
-                      ],
+                      ),
+                      if (product.images.length > 1)
+                        PhotoThumbs(
+                          images: product.images,
+                          current: _photo,
+                          onTap: _showPhoto,
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(product.name, style: AppTextStyles.headline),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${product.category.name}, ${product.presentation}',
+                              style: AppTextStyles.bodyMedium,
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(child: _Price(product: product)),
+                                if (product.isAvailable)
+                                  QuantityStepper(
+                                    quantity: quantity,
+                                    max: product.stock,
+                                    onChanged: (value) =>
+                                        setState(() => _quantity = value),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            ProductTexts(product: product),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 8, 20, bottomInset),
+              child: Row(
+                children: [
+                  RoundIconButton(
+                    icon: AssetConst.chat,
+                    label: 'Preguntar por WhatsApp',
+                    size: 56,
+                    iconSize: 25,
+                    onTap: () => openWhatsApp(
+                      context,
+                      ref,
+                      message:
+                          'Hola, quiero preguntar por ${product.fullName}.',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: product.isAvailable
+                          ? 'Agregar al carrito'
+                          : 'Agotado',
+                      onTap: product.isAvailable
+                          ? () => _add(product, quantity)
+                          : null,
+                      isLoading: _isAdding,
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, bottomInset),
-            child: Row(
-              children: [
-                RoundIconButton(
-                  icon: AssetConst.chat,
-                  label: 'Preguntar por WhatsApp',
-                  size: 56,
-                  iconSize: 25,
-                  onTap: () => openWhatsApp(
-                    context,
-                    ref,
-                    message: 'Hola, quiero preguntar por ${product.fullName}.',
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: PrimaryButton(
-                    label: product.isAvailable
-                        ? 'Agregar al carrito'
-                        : 'Agotado',
-                    onTap: product.isAvailable
-                        ? () => _add(product, quantity)
-                        : null,
-                    isLoading: _isAdding,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

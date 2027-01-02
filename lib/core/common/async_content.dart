@@ -31,8 +31,12 @@ class AsyncContent<T> extends StatelessWidget {
 /// in the panel. The first time, the screen already loads it.
 void refreshOnOpen<T>(WidgetRef ref, FutureProvider<T> provider) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (ref.context.mounted && !ref.read(provider).isLoading) {
-      ref.invalidate(provider);
-    }
+    if (ref.context.mounted) refreshOnReturn(ref, provider);
   });
+}
+
+/// Loads [provider] again, unless it is already loading. What was loaded stays
+/// on the screen meanwhile, and also when it fails.
+void refreshOnReturn<T>(WidgetRef ref, FutureProvider<T> provider) {
+  if (!ref.read(provider).isLoading) ref.invalidate(provider);
 }
